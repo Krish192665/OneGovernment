@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="OneGovernment.Login" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="OneGovernment.Login" %>
 
 <!DOCTYPE html>
 
@@ -55,7 +55,7 @@
 
                 <div class="auth-footer-text">
                     Don't have an account? <a href="Register.aspx" class="auth-link">Register</a><br><br>
-                    <a href="Register.aspx" class="auth-link">Admin Login</a>
+                    <a href="Admin/Login.aspx" class="auth-link">Admin Login</a>
                 </div>
             </div>
 
