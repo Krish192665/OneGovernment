@@ -178,8 +178,10 @@
                         <strong><asp:Label ID="lblOtpEmail" runat="server" /></strong>
                     </p>
 
+                    <asp:Label ID="lblOtpStatus" runat="server" EnableViewState="false" style="display:block; text-align:center; margin-bottom:12px; font-size:0.875rem;" />
+
                     <!-- Demo OTP display (in production, remove this) -->
-                    <div class="demo-otp-banner">
+                    <div class="demo-otp-banner" id="pnlDemoOtp" runat="server">
                         &#128274; Demo OTP (for testing):<br />
                         <strong><asp:Label ID="lblDemoOTP" runat="server" /></strong>
                     </div>

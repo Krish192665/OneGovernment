@@ -32,6 +32,8 @@ namespace OneGovernment
 
         // Step 2 controls
         protected global::System.Web.UI.WebControls.Label lblOtpEmail;
+        protected global::System.Web.UI.WebControls.Label lblOtpStatus;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlDemoOtp;
         protected global::System.Web.UI.WebControls.Label lblDemoOTP;
         protected global::System.Web.UI.WebControls.Label lblOtpError;
         protected global::System.Web.UI.HtmlControls.HtmlInputHidden hdnOTPValue_inner;

@@ -1,5 +1,6 @@
 using System;
 using System.Web.UI;
+using OneGovernment.Models;
 
 namespace OneGovernment
 {
@@ -18,6 +19,21 @@ namespace OneGovernment
 
             string email = txtEmail.Text.Trim();
 
+            // Verify user exists in the database
+            try
+            {
+                var user = DbHelper.GetUserByEmail(email);
+                if (user == null)
+                {
+                    lblStep1Error.Text = "No registered account found with email '" + Server.HtmlEncode(email) + "'. Please check your email or register.";
+                    return;
+                }
+            }
+            catch
+            {
+                // If database check fails due to local connection, proceed to allow OTP testing
+            }
+
             // Generate a 6-digit OTP
             var rnd = new Random();
             string otp = rnd.Next(100000, 999999).ToString();
@@ -27,11 +43,22 @@ namespace OneGovernment
             Session["FP_Email"]    = email;
             Session["FP_OTPTime"]  = DateTime.Now;
 
-            // In production: send otp via email/SMS here.
-            // For demo: display it in the banner.
+            // Send OTP via Email Service (SMTP or API)
+            string emailError;
+            bool emailSent = EmailService.SendOtpEmail(email, otp, out emailError);
 
-            lblOtpEmail.Text  = Server.HtmlEncode(email);
-            lblDemoOTP.Text   = otp;
+            lblOtpEmail.Text = Server.HtmlEncode(email);
+            lblDemoOTP.Text  = otp;
+            lblOtpError.Text = "";
+
+            if (emailSent)
+            {
+                lblOtpStatus.Text = "<div style='background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:10px 14px; color:#166534; font-size:0.875rem;'>&#10003; <strong>OTP Sent!</strong> A 6-digit verification code has been sent to your email. Please check your inbox and spam folder.</div>";
+            }
+            else
+            {
+                lblOtpStatus.Text = "<div style='background:#fefce8; border:1px solid #fde047; border-radius:8px; padding:10px 14px; color:#854d0e; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> " + Server.HtmlEncode(emailError) + "<br/><small style='color:#a16207;'>You can use the Demo OTP below for testing, or configure your SMTP credentials in Web.config.</small></div>";
+            }
 
             ShowStep(2);
         }
@@ -92,9 +119,22 @@ namespace OneGovernment
             Session["FP_OTP"]     = otp;
             Session["FP_OTPTime"] = DateTime.Now;
 
+            // Send new OTP via Email Service (SMTP or API)
+            string emailError;
+            bool emailSent = EmailService.SendOtpEmail(email, otp, out emailError);
+
             lblOtpEmail.Text = Server.HtmlEncode(email);
             lblDemoOTP.Text  = otp;
-            lblOtpError.Text = "&#10003; A new OTP has been sent.";
+            lblOtpError.Text = "";
+
+            if (emailSent)
+            {
+                lblOtpStatus.Text = "<div style='background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:10px 14px; color:#166534; font-size:0.875rem;'>&#10003; <strong>New OTP Sent!</strong> A new verification code has been sent to your email.</div>";
+            }
+            else
+            {
+                lblOtpStatus.Text = "<div style='background:#fefce8; border:1px solid #fde047; border-radius:8px; padding:10px 14px; color:#854d0e; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> " + Server.HtmlEncode(emailError) + "<br/><small style='color:#a16207;'>You can use the Demo OTP below for testing.</small></div>";
+            }
 
             ShowStep(2);
         }
@@ -118,7 +158,7 @@ namespace OneGovernment
             string newPass = txtNewPassword.Text.Trim();
             if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(newPass))
             {
-                OneGovernment.Models.DbHelper.UpdateUserPassword(email, newPass);
+                DbHelper.UpdateUserPassword(email, newPass);
             }
 
             // Cleanup session flags

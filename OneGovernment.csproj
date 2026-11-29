@@ -479,6 +479,7 @@
     <Compile Include="Models\ServiceCategory.cs" />
     <Compile Include="Models\ServiceApplication.cs" />
     <Compile Include="Models\DbHelper.cs" />
+    <Compile Include="Models\EmailService.cs" />
     <Compile Include="Register.aspx.cs">
       <DependentUpon>Register.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
