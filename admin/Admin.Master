@@ -11,7 +11,7 @@
     </asp:ContentPlaceHolder>
 </head>
 <body>
-    <form id="adminForm" runat="server">
+    <form id="adminForm" runat="server" enctype="multipart/form-data">
         <asp:ScriptManager runat="server" />
         <div class="admin-wrapper">
             <!-- Sidebar matching PDF Pages 18-26 -->
@@ -92,10 +92,10 @@
                         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     </button>
                     <a href="Profile.aspx" class="header-profile">
-                        <img src="images/avatar.jpg" alt="Admin" class="header-avatar" onerror="this.src='../ProfileAvatar.jpg';" />
+                        <img src="<%= GetAdminAvatarUrl() %>" alt="Admin" class="header-avatar" onerror="this.src='<%= ResolveUrl("~/ProfileAvatar.jpg") %>';" />
                         <div class="header-user-info">
-                            <span class="header-user-name">Admin User</span>
-                            <span class="header-user-role">Super Administrator</span>
+                            <span class="header-user-name"><%= Session["AdminName"] != null ? Session["AdminName"].ToString() : "Admin User" %></span>
+                            <span class="header-user-role"><%= Session["AdminRole"] != null ? Session["AdminRole"].ToString() : "Super Administrator" %></span>
                         </div>
                         <span class="header-chevron">
                             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>

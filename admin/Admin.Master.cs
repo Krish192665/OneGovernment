@@ -23,6 +23,27 @@ namespace OneGovernment.Admin
             return string.Equals(current, pageName, StringComparison.OrdinalIgnoreCase) ? "active" : "";
         }
 
+        public string GetAdminAvatarUrl()
+        {
+            if (Session["AdminAvatar"] != null && !string.IsNullOrEmpty(Session["AdminAvatar"].ToString()))
+            {
+                return Session["AdminAvatar"].ToString();
+            }
+
+            try
+            {
+                string savedAvatar = OneGovernment.Models.DbHelper.GetPortalSetting("AdminAvatar", "");
+                if (!string.IsNullOrEmpty(savedAvatar))
+                {
+                    Session["AdminAvatar"] = savedAvatar;
+                    return savedAvatar;
+                }
+            }
+            catch { }
+
+            return ResolveUrl("~/admin/images/avatar.jpg");
+        }
+
         protected void btnAdminLogout_Click(object sender, EventArgs e)
         {
             Session.Remove("AdminUser");

@@ -878,7 +878,7 @@ namespace OneGovernment.Models
         }
 
         // --- PORTAL SETTINGS ---
-        public static string GetPortalSetting(string key, string defaultValue)
+        public static string GetPortalSetting(string key, string defaultValue = "")
         {
             try
             {
@@ -899,6 +899,11 @@ namespace OneGovernment.Models
             }
             catch { }
             return defaultValue;
+        }
+
+        public static string GetPortalSetting(string key)
+        {
+            return GetPortalSetting(key, "");
         }
 
         public static bool SavePortalSetting(string key, string value)
@@ -928,6 +933,7 @@ namespace OneGovernment.Models
     {
         public int UserId { get; set; }
         public string Name { get; set; }
+        public string FullName { get { return Name; } set { Name = value; } }
         public string Email { get; set; }
         public string PhoneNumber { get; set; }
         public int Age { get; set; }

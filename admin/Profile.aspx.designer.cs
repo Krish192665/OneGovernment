@@ -7,6 +7,12 @@
 namespace OneGovernment.Admin {
     
     public partial class AdminProfile {
+        protected global::System.Web.UI.WebControls.Image imgAdminProfile;
+        protected global::System.Web.UI.WebControls.Literal litAdminName;
+        protected global::System.Web.UI.WebControls.Literal litAdminRole;
+        protected global::System.Web.UI.WebControls.FileUpload fuAdminPhoto;
+        protected global::System.Web.UI.WebControls.Button btnUploadPhotoHidden;
+        protected global::System.Web.UI.WebControls.Button btnRemovePhoto;
         protected global::System.Web.UI.WebControls.TextBox txtFullName;
         protected global::System.Web.UI.WebControls.TextBox txtEmail;
         protected global::System.Web.UI.WebControls.TextBox txtPhone;

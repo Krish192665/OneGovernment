@@ -16,7 +16,21 @@
             display: flex; flex-direction: column; align-items: center; text-align: center;
             padding-right: 20px; border-right: 1px solid var(--border-light);
         }
-        .profile-img { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 3px solid #e5e7eb; margin-bottom: 16px; }
+        .profile-img-wrap {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin-bottom: 16px;
+        }
+        .profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e2e8f0;
+            background: #f8fafc;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        }
         .profile-user-name { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
         .profile-user-role { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
         .profile-btn-col { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 200px; }
@@ -30,22 +44,26 @@
 <asp:Content ID="MainContent" ContentPlaceHolderID="MainContent" runat="server">
     <h1 class="page-heading">My Profile</h1>
 
-    <!-- 2-Column Profile layout matching PDF Page 25 -->
     <div class="profile-card">
         <!-- Left Section: Avatar, Name, Role, Change/Remove Photo -->
         <div class="profile-left">
-            <img src="images/avatar.jpg" alt="Admin" id="imgAdminProfile" class="profile-img" onerror="this.src='../ProfileAvatar.jpg';" />
-            <h2 class="profile-user-name"><%= Session["AdminName"] != null ? Session["AdminName"] : "Admin User" %></h2>
-            <span class="profile-user-role"><%= Session["AdminRole"] != null ? Session["AdminRole"] : "Super Administrator" %></span>
+            <div class="profile-img-wrap">
+                <asp:Image ID="imgAdminProfile" runat="server" CssClass="profile-img" onerror="this.src='../ProfileAvatar.jpg';" />
+            </div>
+            <h2 class="profile-user-name"><asp:Literal ID="litAdminName" runat="server" Text="Admin User" /></h2>
+            <span class="profile-user-role"><asp:Literal ID="litAdminRole" runat="server" Text="Super Administrator" /></span>
 
-            <input type="file" id="adminPhotoInput" style="display:none;" onchange="previewAdminPhoto(event)" />
+            <!-- Hidden FileUpload for Photo Change -->
+            <asp:FileUpload ID="fuAdminPhoto" runat="server" Style="display:none;" onchange="submitPhotoUpload();" accept="image/*" />
+            <asp:Button ID="btnUploadPhotoHidden" runat="server" Style="display:none;" OnClick="btnUploadPhotoHidden_Click" />
+
             <div class="profile-btn-col">
-                <button type="button" class="btn btn-outline" onclick="document.getElementById('adminPhotoInput').click()">Change Photo</button>
-                <button type="button" class="btn btn-danger-outline" onclick="resetAdminPhoto()">Remove Photo</button>
+                <button type="button" class="btn btn-outline" onclick="triggerPhotoSelect();">Change Photo</button>
+                <asp:Button ID="btnRemovePhoto" runat="server" CssClass="btn btn-danger-outline" Text="Remove Photo" OnClick="btnRemovePhoto_Click" OnClientClick="return confirm('Are you sure you want to remove your profile photo?');" />
             </div>
         </div>
 
-        <!-- Right Section: Account Details Form matching PDF Page 25 -->
+        <!-- Right Section: Account Details Form -->
         <div class="profile-right">
             <div class="profile-right-head">
                 <h2>Account Details</h2>
@@ -53,13 +71,13 @@
             </div>
 
             <div class="form-group">
-                <label for="txtFullName">Full Name</label>
+                <label for="txtFullName">Full Name *</label>
                 <asp:TextBox ID="txtFullName" runat="server" Text="Admin User" />
             </div>
 
             <div class="form-group">
-                <label for="txtEmail">Email Address</label>
-                <asp:TextBox ID="txtEmail" runat="server" Text="super-admin@onegov.gov.in" />
+                <label for="txtEmail">Email Address *</label>
+                <asp:TextBox ID="txtEmail" runat="server" Text="admin@onegovernment.gov.in" />
             </div>
 
             <div class="form-group">
@@ -78,22 +96,21 @@
 </asp:Content>
 
 <asp:Content ID="ScriptsContent" ContentPlaceHolderID="ScriptsContent" runat="server">
-    <script>
-        function previewAdminPhoto(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function (evt) {
-                    document.getElementById('imgAdminProfile').src = evt.target.result;
-                    showAdminToast('Photo preview updated (demo)', 'ok');
-                };
-                reader.readAsDataURL(file);
+    <script type="text/javascript">
+        function triggerPhotoSelect() {
+            var fu = document.getElementById('<%= fuAdminPhoto.ClientID %>');
+            if (fu) {
+                fu.value = '';
+                fu.click();
             }
         }
 
-        function resetAdminPhoto() {
-            document.getElementById('imgAdminProfile').src = 'images/avatar.jpg';
-            showAdminToast('Photo reset (demo)', 'ok');
+        function submitPhotoUpload() {
+            var fu = document.getElementById('<%= fuAdminPhoto.ClientID %>');
+            if (fu && fu.files && fu.files.length > 0) {
+                var btn = document.getElementById('<%= btnUploadPhotoHidden.ClientID %>');
+                if (btn) btn.click();
+            }
         }
     </script>
 </asp:Content>
