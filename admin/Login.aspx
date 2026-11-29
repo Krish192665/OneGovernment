@@ -139,7 +139,6 @@
                         <asp:CheckBox ID="chkRememberMe" runat="server" Checked="true" />
                         <span>Remember me</span>
                     </label>
-                    <a href="ForgotPassword.aspx" style="color:var(--primary);font-weight:500;">Forgot Password?</a>
                 </div>
 
                 <asp:Button ID="btnAdminLogin" runat="server" Text="Login to Admin Portal" CssClass="btn btn-primary login-btn" OnClick="btnAdminLogin_Click" ValidationGroup="AdminLoginGroup" />
