@@ -8,7 +8,7 @@ using System.Text;
 namespace OneGovernment.Models
 {
     /// <summary>
-    /// Service to send OTP and transactional notification emails via SMTP or REST APIs (Brevo, Resend).
+    /// Service to send OTP and transactional notification emails via MailCraft REST API or SMTP.
     /// </summary>
     public static class EmailService
     {
@@ -16,7 +16,7 @@ namespace OneGovernment.Models
         // Configuration Helpers
         // ─────────────────────────────────────────────────────────────────
 
-        public static string Provider => ConfigurationManager.AppSettings["EmailProvider"] ?? "SMTP";
+        public static string Provider => ConfigurationManager.AppSettings["EmailProvider"] ?? "MailCraft";
         public static string SmtpHost => ConfigurationManager.AppSettings["SmtpHost"] ?? "smtp.gmail.com";
         public static int SmtpPort => int.TryParse(ConfigurationManager.AppSettings["SmtpPort"], out int p) ? p : 587;
         public static bool SmtpEnableSsl => !bool.TryParse(ConfigurationManager.AppSettings["SmtpEnableSsl"], out bool ssl) || ssl;
@@ -30,7 +30,7 @@ namespace OneGovernment.Models
         // ─────────────────────────────────────────────────────────────────
 
         /// <summary>
-        /// Sends an OTP email to the specified recipient using either SMTP or configured API.
+        /// Sends an OTP email to the specified recipient using either MailCraft API, SMTP, Brevo, or Resend.
         /// </summary>
         public static bool SendOtpEmail(string recipientEmail, string otp, out string errorMessage)
         {
@@ -48,7 +48,29 @@ namespace OneGovernment.Models
 
             string provider = Provider.Trim().ToUpperInvariant();
 
-            if (provider == "BREVO")
+            // 1. SMTP (e.g. Gmail SMTP)
+            if (provider == "SMTP")
+            {
+                bool smtpOk = SendViaSmtp(recipientEmail, subject, htmlBody, plainTextBody, out errorMessage);
+                if (smtpOk) return true;
+
+                // If SMTP fails, attempt fallback via MailCraft if API key is present
+                if (!string.IsNullOrWhiteSpace(ApiKey))
+                {
+                    string fallbackErr;
+                    if (SendViaMailCraftApi(recipientEmail, subject, htmlBody, out fallbackErr))
+                    {
+                        errorMessage = string.Empty;
+                        return true;
+                    }
+                }
+                return false;
+            }
+            else if (provider == "MAILCRAFT")
+            {
+                return SendViaMailCraftApi(recipientEmail, subject, htmlBody, out errorMessage);
+            }
+            else if (provider == "BREVO")
             {
                 return SendViaBrevoApi(recipientEmail, subject, htmlBody, out errorMessage);
             }
@@ -58,13 +80,92 @@ namespace OneGovernment.Models
             }
             else
             {
-                // Default: SMTP (e.g. Gmail SMTP)
+                // Default: Try SMTP first
                 return SendViaSmtp(recipientEmail, subject, htmlBody, plainTextBody, out errorMessage);
             }
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // 1. SMTP Implementation (System.Net.Mail)
+        // 1. MailCraft REST API Implementation (https://api.mailcraft.tech)
+        // ─────────────────────────────────────────────────────────────────
+
+        public static bool SendViaMailCraftApi(string recipientEmail, string subject, string htmlBody, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(ApiKey))
+            {
+                errorMessage = "MailCraft API Key (EmailApiKey) is not configured in Web.config.";
+                return false;
+            }
+
+            try
+            {
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                var request = (HttpWebRequest)WebRequest.Create("https://api.mailcraft.tech/api/send-email");
+                request.Method = "POST";
+                request.ContentType = "application/json";
+                request.Headers.Add("x-api-key", ApiKey.Trim());
+                request.Timeout = 15000;
+
+                var payload = new
+                {
+                    to = recipientEmail.Trim(),
+                    subject = subject,
+                    html = htmlBody
+                };
+
+                string json = Newtonsoft.Json.JsonConvert.SerializeObject(payload);
+                byte[] bytes = Encoding.UTF8.GetBytes(json);
+                request.ContentLength = bytes.Length;
+
+                using (var stream = request.GetRequestStream())
+                {
+                    stream.Write(bytes, 0, bytes.Length);
+                }
+
+                using (var response = (HttpWebResponse)request.GetResponse())
+                {
+                    using (var reader = new StreamReader(response.GetResponseStream()))
+                    {
+                        string respText = reader.ReadToEnd();
+                        return response.StatusCode == HttpStatusCode.OK || response.StatusCode == HttpStatusCode.Created;
+                    }
+                }
+            }
+            catch (WebException wex)
+            {
+                if (wex.Response != null)
+                {
+                    using (var reader = new StreamReader(wex.Response.GetResponseStream()))
+                    {
+                        string errJson = reader.ReadToEnd();
+                        try
+                        {
+                            var token = Newtonsoft.Json.Linq.JObject.Parse(errJson);
+                            errorMessage = token["message"] != null ? token["message"].ToString() : errJson;
+                        }
+                        catch
+                        {
+                            errorMessage = errJson;
+                        }
+                    }
+                }
+                else
+                {
+                    errorMessage = "MailCraft API Network Error: " + wex.Message;
+                }
+                return false;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "MailCraft Error: " + ex.Message;
+                return false;
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // 2. SMTP Implementation (System.Net.Mail)
         // ─────────────────────────────────────────────────────────────────
 
         public static bool SendViaSmtp(string recipientEmail, string subject, string htmlBody, string plainTextBody, out string errorMessage)
@@ -85,7 +186,7 @@ namespace OneGovernment.Models
                     client.DeliveryMethod = SmtpDeliveryMethod.Network;
                     client.UseDefaultCredentials = false;
                     client.Credentials = new NetworkCredential(SenderEmail.Trim(), SenderPassword.Trim());
-                    client.Timeout = 15000; // 15 seconds
+                    client.Timeout = 15000;
 
                     using (var mail = new MailMessage())
                     {
@@ -98,7 +199,6 @@ namespace OneGovernment.Models
                         mail.SubjectEncoding = Encoding.UTF8;
                         mail.Priority = MailPriority.High;
 
-                        // Add alternate plain text view for clients without HTML support
                         if (!string.IsNullOrEmpty(plainTextBody))
                         {
                             var plainView = AlternateView.CreateAlternateViewFromString(plainTextBody, Encoding.UTF8, "text/plain");
@@ -107,7 +207,6 @@ namespace OneGovernment.Models
                             mail.AlternateViews.Add(htmlView);
                         }
 
-                        // Enable TLS 1.2
                         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
 
                         client.Send(mail);
@@ -128,7 +227,7 @@ namespace OneGovernment.Models
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // 2. Brevo (Sendinblue) REST API Implementation
+        // 3. Brevo (Sendinblue) REST API Implementation
         // ─────────────────────────────────────────────────────────────────
 
         private static bool SendViaBrevoApi(string recipientEmail, string subject, string htmlBody, out string errorMessage)
@@ -198,7 +297,7 @@ namespace OneGovernment.Models
         }
 
         // ─────────────────────────────────────────────────────────────────
-        // 3. Resend REST API Implementation
+        // 4. Resend REST API Implementation
         // ─────────────────────────────────────────────────────────────────
 
         private static bool SendViaResendApi(string recipientEmail, string subject, string htmlBody, out string errorMessage)

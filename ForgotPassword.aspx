@@ -71,12 +71,8 @@
 
         /* Demo OTP banner */
         .demo-otp-banner {
-            background: #fef3c7; border: 1px solid #fde68a;
-            border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
-            font-size: 0.82rem; color: #92400e; text-align: center;
-            line-height: 1.5;
+            display: none !important;
         }
-        .demo-otp-banner strong { font-size: 1.3rem; letter-spacing: 4px; color: #b45309; }
 
         /* Step indicator */
         .step-indicator {
@@ -180,10 +176,9 @@
 
                     <asp:Label ID="lblOtpStatus" runat="server" EnableViewState="false" style="display:block; text-align:center; margin-bottom:12px; font-size:0.875rem;" />
 
-                    <!-- Demo OTP display (in production, remove this) -->
-                    <div class="demo-otp-banner" id="pnlDemoOtp" runat="server">
-                        &#128274; Demo OTP (for testing):<br />
-                        <strong><asp:Label ID="lblDemoOTP" runat="server" /></strong>
+                    <!-- Demo OTP removed so only the actual email contains the OTP -->
+                    <div id="pnlDemoOtp" runat="server" visible="false" style="display:none;">
+                        <asp:Label ID="lblDemoOTP" runat="server" Visible="false" />
                     </div>
 
                     <asp:Label ID="lblOtpError" runat="server" CssClass="field-error" EnableViewState="false" style="display:block; text-align:center; margin-bottom:8px;" />

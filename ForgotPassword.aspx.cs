@@ -57,7 +57,7 @@ namespace OneGovernment
             }
             else
             {
-                lblOtpStatus.Text = "<div style='background:#fefce8; border:1px solid #fde047; border-radius:8px; padding:10px 14px; color:#854d0e; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> " + Server.HtmlEncode(emailError) + "<br/><small style='color:#a16207;'>You can use the Demo OTP below for testing, or configure your SMTP credentials in Web.config.</small></div>";
+                lblOtpStatus.Text = "<div style='background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; color:#991b1b; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> Failed to send email: " + Server.HtmlEncode(emailError) + "</div>";
             }
 
             ShowStep(2);
@@ -133,7 +133,7 @@ namespace OneGovernment
             }
             else
             {
-                lblOtpStatus.Text = "<div style='background:#fefce8; border:1px solid #fde047; border-radius:8px; padding:10px 14px; color:#854d0e; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> " + Server.HtmlEncode(emailError) + "<br/><small style='color:#a16207;'>You can use the Demo OTP below for testing.</small></div>";
+                lblOtpStatus.Text = "<div style='background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; color:#991b1b; font-size:0.85rem;'>&#9888; <strong>Notice:</strong> Failed to send email: " + Server.HtmlEncode(emailError) + "</div>";
             }
 
             ShowStep(2);
