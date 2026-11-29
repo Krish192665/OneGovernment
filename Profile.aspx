@@ -71,6 +71,39 @@
         border-radius: 50%;
         background: #eff6ff;
         color: #155ab0;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .profile-avatar:hover {
+        transform: scale(1.03);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+    .profile-avatar-upload-btn {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: #155ab0;
+        border: 2px solid #155ab0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+        z-index: 5;
+        padding: 0;
+    }
+    .profile-avatar-upload-btn:hover {
+        background: #eff6ff;
+        transform: scale(1.15);
+    }
+    .profile-avatar-upload-btn svg {
+        width: 14px;
+        height: 14px;
     }
     .profile-avatar-fallback,
     .profile-avatar img {
@@ -245,10 +278,17 @@
     <div class="profile-board">
         <aside class="profile-summary" aria-label="Profile summary">
             <p class="profile-summary-label">One Government citizen</p>
-            <div class="profile-avatar">
+            <div class="profile-avatar" onclick="document.getElementById('profilePhotoFileInput').click();" title="Click to change profile photo">
                 <div class="profile-avatar-fallback" id="profileAvatarFallback" aria-hidden="true">RP</div>
-                <img id="profilePhotoPreview" alt="" hidden />
+                <img id="profilePhotoPreview" alt="Profile photo" hidden />
+                <button type="button" class="profile-avatar-upload-btn" title="Change profile photo" aria-label="Change profile photo" onclick="event.stopPropagation(); document.getElementById('profilePhotoFileInput').click();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </button>
             </div>
+            <input type="file" id="profilePhotoFileInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoChange(event);" />
             <h2 class="profile-name" id="profileName"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.FullName) : "Ramjibhai Pandey" %></h2>
             <p class="profile-email" id="profileEmail"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Email) : "ram@gmail.com" %></p>
             <p class="profile-summary-note">A single place to review your citizen account details.</p>
@@ -379,6 +419,9 @@
                 image.src = profile.photo;
                 image.hidden = false;
                 document.getElementById('profileAvatarFallback').hidden = true;
+                if (typeof window.syncHeaderProfileAvatar === 'function') {
+                    window.syncHeaderProfileAvatar(profile.photo);
+                }
             }
             else setDefaultAvatar(profile.name || 'Ramjibhai Pandey');
 
@@ -430,5 +473,62 @@
         fallback.style.color = palette[colorIndex][1];
     }
 
+    function handleProfilePhotoChange(event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        if (!file.type || !file.type.match(/^image\//)) {
+            alert("Please choose a valid image file (JPG, PNG, WebP).");
+            return;
+        }
+
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            var img = new Image();
+            img.onload = function () {
+                var cropSize = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+                var cropX = ((img.naturalWidth || img.width) - cropSize) / 2;
+                var cropY = ((img.naturalHeight || img.height) - cropSize) / 2;
+                var canvas = document.createElement("canvas");
+                canvas.width = 256;
+                canvas.height = 256;
+                var ctx = canvas.getContext("2d");
+                ctx.drawImage(img, cropX, cropY, cropSize, cropSize, 0, 0, 256, 256);
+                var photoData = canvas.toDataURL("image/jpeg", 0.85);
+
+                // Update Profile page preview
+                var previewImg = document.getElementById('profilePhotoPreview');
+                var fallback = document.getElementById('profileAvatarFallback');
+                if (previewImg) {
+                    previewImg.src = photoData;
+                    previewImg.hidden = false;
+                }
+                if (fallback) {
+                    fallback.hidden = true;
+                }
+
+                // Update localStorage
+                try {
+                    var profile = JSON.parse(localStorage.getItem('oneGovernmentProfile') || '{}') || {};
+                    profile.photo = photoData;
+                    localStorage.setItem('oneGovernmentProfile', JSON.stringify(profile));
+                } catch (err) {
+                    console.error("Failed to save profile photo:", err);
+                }
+
+                // Immediately sync header avatar
+                if (typeof window.syncHeaderProfileAvatar === 'function') {
+                    window.syncHeaderProfileAvatar(photoData);
+                }
+                event.target.value = "";
+            };
+            img.onerror = function () {
+                alert("This image could not be loaded.");
+                event.target.value = "";
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
 </script>
 </asp:Content>

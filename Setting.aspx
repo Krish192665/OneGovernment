@@ -800,6 +800,9 @@
                     canvas.getContext("2d").drawImage(sourceImage, cropX, cropY, cropSize, cropSize, 0, 0, 256, 256);
                     _profilePhotoData = canvas.toDataURL("image/jpeg", 0.82);
                     setSettingsAvatar(_profilePhotoData, document.getElementById("profileName").value);
+                    if (typeof window.syncHeaderProfileAvatar === 'function') {
+                        window.syncHeaderProfileAvatar(_profilePhotoData);
+                    }
                     event.target.value = "";
                 };
                 sourceImage.onerror = function () {
@@ -864,6 +867,9 @@
             // Update avatar name preview
             document.getElementById("avatarName").textContent = name;
             setSettingsAvatar(details.photo, name);
+            if (typeof window.syncHeaderProfileAvatar === 'function') {
+                window.syncHeaderProfileAvatar(details.photo);
+            }
 
             closeModal("profileModal");
             showToast("Profile updated successfully ✓");

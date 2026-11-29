@@ -85,6 +85,31 @@
         box-sizing: border-box !important;
         z-index: 9999 !important;
     }
+
+    .user-avatar-circle {
+        width: 34px !important;
+        height: 34px !important;
+        background: #dbeafe !important;
+        color: #1e6fd8 !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: relative !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
+    }
+    .user-avatar-circle svg {
+        width: 17px !important;
+        height: 17px !important;
+    }
+    .header-avatar-img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 50% !important;
+        display: block;
+    }
 </style>
     <link runat="server" href="~/Styles/site.css" rel="stylesheet" />
 </head>
@@ -121,11 +146,12 @@
                 <div class="header-actions">
                     
 
-                    <a runat="server" href="~/Profile.aspx" class="user-profile-chip">
-                        <div class="user-avatar-circle">
-                            <svg viewBox="0 0 24 24" fill="currentColor">
+                    <a runat="server" href="~/Profile.aspx" class="user-profile-chip" title="View Profile">
+                        <div class="user-avatar-circle" id="headerAvatarCircle">
+                            <svg id="headerAvatarSvg" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                             </svg>
+                            <img id="headerUserAvatar" class="header-avatar-img" alt="Profile" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:50%;" />
                         </div>
                         <asp:Label ID="UserNameLabel" runat="server" CssClass="user-name" Text="User" />
                     </a>
@@ -228,6 +254,52 @@
                         highlightActiveNav();
                     }
                 })();
+
+                function syncHeaderProfileAvatar(newPhotoUrl) {
+                    try {
+                        var photoUrl = newPhotoUrl;
+                        var userName = null;
+                        if (photoUrl === undefined || photoUrl === null) {
+                            var profile = JSON.parse(localStorage.getItem('oneGovernmentProfile') || 'null');
+                            if (profile) {
+                                if (profile.photo) photoUrl = profile.photo;
+                                if (profile.name) userName = profile.name;
+                            }
+                        }
+                        var img = document.getElementById('headerUserAvatar');
+                        var svg = document.getElementById('headerAvatarSvg');
+                        if (img && svg) {
+                            if (photoUrl && photoUrl.trim() !== '') {
+                                img.src = photoUrl;
+                                img.style.display = 'block';
+                                svg.style.display = 'none';
+                            } else {
+                                img.style.display = 'none';
+                                svg.style.display = 'block';
+                            }
+                        }
+                        if (userName) {
+                            var nameLbl = document.querySelector('.user-profile-chip .user-name');
+                            if (nameLbl && (!nameLbl.textContent || nameLbl.textContent.trim() === 'User' || nameLbl.textContent.trim() === 'Ramesh Pandey')) {
+                                nameLbl.textContent = userName;
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Error syncing header avatar:", e);
+                    }
+                }
+                window.syncHeaderProfileAvatar = syncHeaderProfileAvatar;
+
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", function () { syncHeaderProfileAvatar(); });
+                } else {
+                    syncHeaderProfileAvatar();
+                }
+                window.addEventListener('storage', function (e) {
+                    if (e.key === 'oneGovernmentProfile') {
+                        syncHeaderProfileAvatar();
+                    }
+                });
             </script>
         </div>
     </form>
