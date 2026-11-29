@@ -338,6 +338,14 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        .field-error {
+            display: block;
+            margin-top: 5px;
+            color: #ef4444;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
     </style>
 
     <div class="help-support-layout" aria-labelledby="helpTitle">
@@ -429,19 +437,75 @@
             </div>
         </a>
 
-        <!-- Bottom Banner: Still need help ? -->
-       <%-- <a href="Contact.aspx" class="still-help-card">
-            <div class="still-help-icon">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
-                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
-                </svg>
+        <!-- Quick Support Request Form Section -->
+        <div class="help-action-card" style="cursor:default;flex-direction:column;align-items:stretch;gap:18px;padding:26px 28px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div class="help-card-icon" style="flex-shrink:0;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 style="margin:0;font-size:1.25rem;font-weight:700;color:#0f172a;">Need Immediate Help? Submit a Support Ticket</h3>
+                    <p style="margin:4px 0 0;font-size:0.88rem;color:#64748b;">Fill in your details below and a government support officer will assist you promptly.</p>
+                </div>
             </div>
-            <div class="still-help-content">
-                <h3 class="still-help-title">Still need help ?</h3>
-                <p class="still-help-subtitle">Contact our support team for any portal assistance or department inquiry</p>
+
+            <asp:Panel ID="pnlHelpAlert" runat="server" Visible="false" Style="padding:12px 16px;border-radius:8px;font-size:0.9rem;margin-top:10px;">
+                <asp:Literal ID="litHelpAlert" runat="server" />
+            </asp:Panel>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                    <label style="display:block;font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;">Full Name *</label>
+                    <asp:TextBox ID="txtHelpName" runat="server" placeholder="e.g. Ramesh Pandey" Style="width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;outline:none;box-sizing:border-box;" />
+                    <asp:RequiredFieldValidator ID="rfvHelpName" runat="server" ControlToValidate="txtHelpName" ErrorMessage="Full name is required." CssClass="field-error" Display="Dynamic" ValidationGroup="HelpSupportGroup" />
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;">Email Address *</label>
+                    <asp:TextBox ID="txtHelpEmail" runat="server" placeholder="e.g. ramesh@example.com" Style="width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;outline:none;box-sizing:border-box;" />
+                    <asp:CustomValidator ID="cvHelpEmail" runat="server" 
+                        ControlToValidate="txtHelpEmail" 
+                        ClientValidationFunction="validateHelpEmail" 
+                        OnServerValidate="cvHelpEmail_ServerValidate" 
+                        ErrorMessage="Please enter a valid email address." 
+                        CssClass="field-error" 
+                        Display="Dynamic" 
+                        ValidationGroup="HelpSupportGroup" 
+                        ValidateEmptyText="true" />
+                </div>
             </div>
-        </a>--%>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                    <label style="display:block;font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;">Issue Category *</label>
+                    <asp:DropDownList ID="ddlHelpTopic" runat="server" Style="width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;outline:none;background:#fff;box-sizing:border-box;">
+                        <asp:ListItem Value="">-- Select Issue Type --</asp:ListItem>
+                        <asp:ListItem Value="Account">Citizen Account &amp; Profile</asp:ListItem>
+                        <asp:ListItem Value="Application">Service Application Status</asp:ListItem>
+                        <asp:ListItem Value="Documents">Document Verification</asp:ListItem>
+                        <asp:ListItem Value="Payment">Payment &amp; Receipts</asp:ListItem>
+                        <asp:ListItem Value="Technical">Technical Bug or Portal Error</asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvHelpTopic" runat="server" ControlToValidate="ddlHelpTopic" InitialValue="" ErrorMessage="Please select an issue category." CssClass="field-error" Display="Dynamic" ValidationGroup="HelpSupportGroup" />
+                </div>
+                <div>
+                    <label style="display:block;font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;">Contact Number (Optional)</label>
+                    <asp:TextBox ID="txtHelpPhone" runat="server" placeholder="e.g. 9876543210" MaxLength="10" Style="width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;outline:none;box-sizing:border-box;" />
+                    <asp:RegularExpressionValidator ID="revHelpPhone" runat="server" ControlToValidate="txtHelpPhone" ValidationExpression="^[0-9]{10}$" ErrorMessage="Please enter a valid 10-digit mobile number." CssClass="field-error" Display="Dynamic" ValidationGroup="HelpSupportGroup" />
+                </div>
+            </div>
+
+            <div>
+                <label style="display:block;font-size:0.86rem;font-weight:600;color:#1e293b;margin-bottom:6px;">Describe Your Issue *</label>
+                <asp:TextBox ID="txtHelpMessage" runat="server" TextMode="MultiLine" Rows="3" Style="width:100%;padding:10px 14px;border:1px solid #d1d5db;border-radius:8px;outline:none;resize:vertical;box-sizing:border-box;" placeholder="Please describe the question, service name or error details..." />
+                <asp:RequiredFieldValidator ID="rfvHelpMessage" runat="server" ControlToValidate="txtHelpMessage" ErrorMessage="Issue description is required." CssClass="field-error" Display="Dynamic" ValidationGroup="HelpSupportGroup" />
+            </div>
+
+            <div>
+                <asp:Button ID="btnSubmitHelpTicket" runat="server" Text="Submit Support Request" CssClass="modal-btn-primary" OnClick="btnSubmitHelpTicket_Click" ValidationGroup="HelpSupportGroup" Style="padding:11px 24px;font-size:0.95rem;font-weight:600;border:none;cursor:pointer;border-radius:8px;background:#1e6fd8;color:#fff;" />
+            </div>
+        </div>
     </div>
 
     <!-- ==============================================================
@@ -539,6 +603,22 @@
                 `
             }
         };
+
+        function validateHelpEmail(source, args) {
+            var email = (args.Value || "").trim();
+            if (email === "") {
+                source.errormessage = "Email address is required.";
+                args.IsValid = false;
+                return;
+            }
+            var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                source.errormessage = "Please enter a valid email address.";
+                args.IsValid = false;
+                return;
+            }
+            args.IsValid = true;
+        }
 
         function openHelpModal(type) {
             var data = helpData[type];

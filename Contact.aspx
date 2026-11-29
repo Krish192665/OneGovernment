@@ -346,6 +346,14 @@
             transform: translateY(0);
         }
 
+        .field-error {
+            display: block;
+            margin-top: 5px;
+            color: #ef4444;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
         /* Success Message Toast / Alert */
         .form-alert-success {
             display: none;
@@ -583,55 +591,68 @@
                 <p class="panel-desc">Submit your query or citizen feedback. Our officers review inquiries promptly.</p>
 
                 <div class="contact-form" id="contactInquiryForm">
+                    <asp:Panel ID="pnlContactAlert" runat="server" Visible="false" CssClass="form-alert-success" Style="display:block;margin-bottom:16px;">
+                        <asp:Literal ID="litContactAlert" runat="server" />
+                    </asp:Panel>
+
                     <div class="form-row">
                         <div class="form-field">
-                            <label class="form-label" for="citizenName">Full Name *</label>
-                            <input type="text" id="citizenName" class="form-control-input" placeholder="e.g. Ramesh Pandey" required />
+                            <label class="form-label" for="txtCitizenName">Full Name *</label>
+                            <asp:TextBox ID="txtCitizenName" runat="server" CssClass="form-control-input" placeholder="e.g. Ramesh Pandey" />
+                            <asp:RequiredFieldValidator ID="rfvCitizenName" runat="server" ControlToValidate="txtCitizenName" ErrorMessage="Full name is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ContactGroup" />
                         </div>
                         <div class="form-field">
-                            <label class="form-label" for="citizenEmail">Email Address *</label>
-                            <input type="email" id="citizenEmail" class="form-control-input" placeholder="e.g. ramesh@example.com" required />
+                            <label class="form-label" for="txtCitizenEmail">Email Address *</label>
+                            <asp:TextBox ID="txtCitizenEmail" runat="server" CssClass="form-control-input" placeholder="e.g. ramesh@example.com" />
+                            <asp:CustomValidator ID="cvCitizenEmail" runat="server" 
+                                ControlToValidate="txtCitizenEmail" 
+                                ClientValidationFunction="validateContactEmail" 
+                                OnServerValidate="cvCitizenEmail_ServerValidate" 
+                                ErrorMessage="Please enter a valid email address." 
+                                CssClass="field-error" 
+                                Display="Dynamic" 
+                                ValidationGroup="ContactGroup" 
+                                ValidateEmptyText="true" />
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-field">
-                            <label class="form-label" for="departmentSelect">Target Department</label>
-                            <select id="departmentSelect" class="form-control-select">
-                                <option value="Support">Citizen Support Services</option>
-                                <option value="Marketing">Communications &amp; Marketing</option>
-                                <option value="IT">IT &amp; Digital Services Desk</option>
-                                <option value="Grievance">Public Grievance Redressal</option>
-                                <option value="RTO">Transport &amp; RTO Administration</option>
-                            </select>
+                            <label class="form-label" for="ddlDepartment">Target Department</label>
+                            <asp:DropDownList ID="ddlDepartment" runat="server" CssClass="form-control-select">
+                                <asp:ListItem Value="Support">Citizen Support Services</asp:ListItem>
+                                <asp:ListItem Value="Marketing">Communications &amp; Marketing</asp:ListItem>
+                                <asp:ListItem Value="IT">IT &amp; Digital Services Desk</asp:ListItem>
+                                <asp:ListItem Value="Grievance">Public Grievance Redressal</asp:ListItem>
+                                <asp:ListItem Value="RTO">Transport &amp; RTO Administration</asp:ListItem>
+                            </asp:DropDownList>
                         </div>
                         <div class="form-field">
-                            <label class="form-label" for="citizenPhone">Contact Number (Optional)</label>
-                            <input type="tel" id="citizenPhone" class="form-control-input" placeholder="e.g. 425-555-0100" />
+                            <label class="form-label" for="txtCitizenPhone">Contact Number (Optional)</label>
+                            <asp:TextBox ID="txtCitizenPhone" runat="server" CssClass="form-control-input" placeholder="e.g. 9876543210" MaxLength="10" />
+                            <asp:RegularExpressionValidator ID="revCitizenPhone" runat="server" 
+                                ControlToValidate="txtCitizenPhone" 
+                                ValidationExpression="^[0-9]{10}$" 
+                                ErrorMessage="Please enter a valid 10-digit mobile number." 
+                                CssClass="field-error" 
+                                Display="Dynamic" 
+                                ValidationGroup="ContactGroup" />
                         </div>
                     </div>
 
                     <div class="form-field">
-                        <label class="form-label" for="citizenSubject">Subject</label>
-                        <input type="text" id="citizenSubject" class="form-control-input" placeholder="Brief summary of your inquiry..." />
+                        <label class="form-label" for="txtCitizenSubject">Subject *</label>
+                        <asp:TextBox ID="txtCitizenSubject" runat="server" CssClass="form-control-input" placeholder="Brief summary of your inquiry..." />
+                        <asp:RequiredFieldValidator ID="rfvCitizenSubject" runat="server" ControlToValidate="txtCitizenSubject" ErrorMessage="Subject is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ContactGroup" />
                     </div>
 
                     <div class="form-field">
-                        <label class="form-label" for="citizenMessage">Detailed Message *</label>
-                        <textarea id="citizenMessage" class="form-control-textarea" placeholder="Explain your request, question, or reference application number..." required></textarea>
+                        <label class="form-label" for="txtCitizenMessage">Detailed Message *</label>
+                        <asp:TextBox ID="txtCitizenMessage" runat="server" TextMode="MultiLine" Rows="4" CssClass="form-control-textarea" placeholder="Explain your request, question, or reference application number..." />
+                        <asp:RequiredFieldValidator ID="rfvCitizenMessage" runat="server" ControlToValidate="txtCitizenMessage" ErrorMessage="Detailed message is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ContactGroup" />
                     </div>
 
-                    <button type="button" class="form-btn-submit" onclick="submitCitizenInquiry()">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
-                        Send Message
-                    </button>
-
-                    <div id="formSuccessAlert" class="form-alert-success" role="alert">
-                        <strong>Thank you!</strong> Your message has been submitted successfully to the One Government desk. A reference ticket ID has been generated: <strong>#OG-<span id="ticketNumber"></span></strong>. Our support officer will contact you shortly.
-                    </div>
+                    <asp:Button ID="btnSubmitInquiry" runat="server" Text="Send Message" CssClass="form-btn-submit" OnClick="btnSubmitInquiry_Click" ValidationGroup="ContactGroup" />
                 </div>
             </section>
 
@@ -728,6 +749,22 @@
                 highlightActiveSidebar();
             }
         })();
+
+        function validateContactEmail(source, args) {
+            var email = (args.Value || "").trim();
+            if (email === "") {
+                source.errormessage = "Email address is required.";
+                args.IsValid = false;
+                return;
+            }
+            var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                source.errormessage = "Please enter a valid email address.";
+                args.IsValid = false;
+                return;
+            }
+            args.IsValid = true;
+        }
 
         function submitCitizenInquiry() {
             var name = document.getElementById("citizenName").value.trim();
