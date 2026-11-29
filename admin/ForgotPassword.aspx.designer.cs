@@ -11,6 +11,7 @@ namespace OneGovernment.Admin {
         protected global::System.Web.UI.WebControls.Panel pnlForgotAlert;
         protected global::System.Web.UI.WebControls.Literal litForgotAlert;
         protected global::System.Web.UI.WebControls.TextBox txtResetEmail;
+        protected global::System.Web.UI.WebControls.CustomValidator cvResetEmail;
         protected global::System.Web.UI.WebControls.Button btnSendReset;
     }
 }

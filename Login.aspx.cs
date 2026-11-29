@@ -29,12 +29,12 @@ namespace OneGovernment
                 return;
             }
 
-            string emailOrMobile = EmailTextBox.Text.Trim();
+            string email = EmailTextBox.Text.Trim();
             string password = PasswordTextBox.Text.Trim();
 
             try
             {
-                OneGovernment.Models.User user = OneGovernment.Models.DbHelper.AuthenticateUser(emailOrMobile, password);
+                OneGovernment.Models.User user = OneGovernment.Models.DbHelper.AuthenticateUser(email, password);
 
                 if (user != null)
                 {
@@ -50,13 +50,36 @@ namespace OneGovernment
                 }
                 else
                 {
-                    StatusLabel.Text = "<div style='color: #dc2626; background: #fee2e2; border: 1px solid #f87171; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;'>Invalid email/mobile or password. Please try again.</div>";
+                    StatusLabel.Text = "<div style='color: #dc2626; background: #fee2e2; border: 1px solid #f87171; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;'>Invalid email or password. Please try again.</div>";
                 }
             }
             catch (Exception ex)
             {
                 StatusLabel.Text = "<div style='color: #dc2626; background: #fee2e2; border: 1px solid #f87171; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px;'>Database error: " + Server.HtmlEncode(ex.Message) + "</div>";
             }
+        }
+
+        protected void EmailCustomValidator_ServerValidate(object source, ServerValidateEventArgs args)
+        {
+            string email = (args.Value ?? "").Trim();
+            var validator = (CustomValidator)source;
+
+            if (string.IsNullOrEmpty(email))
+            {
+                validator.ErrorMessage = "Email is required.";
+                args.IsValid = false;
+                return;
+            }
+
+            string pattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+            if (!System.Text.RegularExpressions.Regex.IsMatch(email, pattern))
+            {
+                validator.ErrorMessage = "Please enter a valid email address.";
+                args.IsValid = false;
+                return;
+            }
+
+            args.IsValid = true;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="OneGovernment.Register" %>
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Register.aspx.cs" Inherits="OneGovernment.Register" ResponseEncoding="utf-8" %>
 
 <!DOCTYPE html>
 
@@ -9,6 +9,23 @@
     <title>Register | One Government</title>
     <link href="Content/government.css" rel="stylesheet" />
     <link href="~/Styles/site.css" rel="stylesheet" />
+    <script type="text/javascript">
+        function validateEmail(source, args) {
+            var email = (args.Value || "").trim();
+            if (email === "") {
+                source.errormessage = "Email is required.";
+                args.IsValid = false;
+                return;
+            }
+            var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                source.errormessage = "Please enter a valid email address.";
+                args.IsValid = false;
+                return;
+            }
+            args.IsValid = true;
+        }
+    </script>
 </head>
 <body class="auth-page-wrapper">
     <form id="registerForm" runat="server" defaultbutton="RegisterButton">
@@ -43,20 +60,28 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="EmailTextBox">Email or Mobile</label>
+                    <label for="EmailTextBox">Email</label>
                     <asp:TextBox ID="EmailTextBox" runat="server" CssClass="form-input" placeholder="e.g. ramesh.pande@gmail.com" />
-                    <asp:RequiredFieldValidator ID="EmailRequired" runat="server" ControlToValidate="EmailTextBox" ErrorMessage="Email or mobile is required." CssClass="field-error" Display="Dynamic" ValidationGroup="RegisterGroup" />
+                    <asp:CustomValidator ID="EmailCustomValidator" runat="server"
+                        ControlToValidate="EmailTextBox"
+                        ClientValidationFunction="validateEmail"
+                        OnServerValidate="EmailCustomValidator_ServerValidate"
+                        ErrorMessage="Please enter a valid email address."
+                        CssClass="field-error"
+                        Display="Dynamic"
+                        ValidationGroup="RegisterGroup"
+                        ValidateEmptyText="true" />
                 </div>
 
                 <div class="form-group">
                     <label for="PasswordTextBox">Password</label>
-                    <asp:TextBox ID="PasswordTextBox" runat="server" CssClass="form-input" TextMode="Password" placeholder="••••••••" />
+                    <asp:TextBox ID="PasswordTextBox" runat="server" CssClass="form-input" TextMode="Password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" />
                     <asp:RequiredFieldValidator ID="PasswordRequired" runat="server" ControlToValidate="PasswordTextBox" ErrorMessage="Password is required." CssClass="field-error" Display="Dynamic" ValidationGroup="RegisterGroup" />
                 </div>
 
                 <div class="form-group">
                     <label for="ConfirmPasswordTextBox">Confirm Password</label>
-                    <asp:TextBox ID="ConfirmPasswordTextBox" runat="server" CssClass="form-input" TextMode="Password" placeholder="••••••••" />
+                    <asp:TextBox ID="ConfirmPasswordTextBox" runat="server" CssClass="form-input" TextMode="Password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" />
                     <asp:RequiredFieldValidator ID="ConfirmPasswordRequired" runat="server" ControlToValidate="ConfirmPasswordTextBox" ErrorMessage="Please confirm your password." CssClass="field-error" Display="Dynamic" ValidationGroup="RegisterGroup" />
                     <asp:CompareValidator ID="PasswordCompare" runat="server" ControlToCompare="PasswordTextBox" ControlToValidate="ConfirmPasswordTextBox" ErrorMessage="Passwords do not match." CssClass="field-error" Display="Dynamic" Operator="Equal" Type="String" ValidationGroup="RegisterGroup" />
                 </div>

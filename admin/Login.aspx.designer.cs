@@ -11,7 +11,9 @@ namespace OneGovernment.Admin {
         protected global::System.Web.UI.WebControls.Panel pnlAlert;
         protected global::System.Web.UI.WebControls.Literal litAlertMsg;
         protected global::System.Web.UI.WebControls.TextBox txtAdminEmail;
+        protected global::System.Web.UI.WebControls.CustomValidator cvAdminEmail;
         protected global::System.Web.UI.WebControls.TextBox txtAdminPassword;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvAdminPassword;
         protected global::System.Web.UI.WebControls.CheckBox chkRememberMe;
         protected global::System.Web.UI.WebControls.Button btnAdminLogin;
     }
