@@ -1,34 +1,38 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
+using OneGovernment.Models;
 
 namespace OneGovernment.Admin
 {
     public partial class Dashboard : System.Web.UI.Page
     {
-        public class AppRecord
-        {
-            public string ApplicationId { get; set; }
-            public string Service { get; set; }
-            public string Applicant { get; set; }
-            public string SubmissionDate { get; set; }
-            public string Status { get; set; }
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                // In-memory static demo data matching PDF Page 19 exactly (No Database)
-                var list = new List<AppRecord>
-                {
-                    new AppRecord { ApplicationId = "APP-982", Service = "Passport Renewal", Applicant = "Ananya Sharma", SubmissionDate = "24 Oct 2025", Status = "Pending" },
-                    new AppRecord { ApplicationId = "APP-981", Service = "Driving License", Applicant = "Rahul Verma", SubmissionDate = "23 Oct 2025", Status = "Approved" },
-                    new AppRecord { ApplicationId = "APP-980", Service = "Birth Certificate", Applicant = "Amit Patel", SubmissionDate = "22 Oct 2025", Status = "Pending" }
-                };
-
-                rptRecentApps.DataSource = list;
-                rptRecentApps.DataBind();
+                LoadDashboardMetrics();
+                LoadRecentApplications();
             }
+        }
+
+        private void LoadDashboardMetrics()
+        {
+            DbHelper.GetDashboardStats(out int totalApps, out int totalUsers, out int activeServices, out int pendingQueries);
+
+            litTotalApps.Text = totalApps.ToString("N0");
+            litTotalUsers.Text = totalUsers.ToString("N0");
+            litTotalServices.Text = activeServices.ToString("N0");
+            
+            // Total forms count
+            var forms = DbHelper.GetAllForms();
+            litTotalForms.Text = forms.Count.ToString("N0");
+        }
+
+        private void LoadRecentApplications()
+        {
+            var apps = DbHelper.GetAllServiceApplications().Take(5).ToList();
+            rptRecentApps.DataSource = apps;
+            rptRecentApps.DataBind();
         }
     }
 }

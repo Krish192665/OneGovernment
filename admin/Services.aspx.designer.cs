@@ -7,6 +7,14 @@
 namespace OneGovernment.Admin {
     
     public partial class Services {
+        protected global::System.Web.UI.WebControls.Button btnOpenAddService;
         protected global::System.Web.UI.WebControls.Repeater rptServices;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl serviceModalTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hdnModalServiceId;
+        protected global::System.Web.UI.WebControls.TextBox txtModalServiceName;
+        protected global::System.Web.UI.WebControls.TextBox txtModalServiceKey;
+        protected global::System.Web.UI.WebControls.TextBox txtModalServiceDesc;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalServiceStatus;
+        protected global::System.Web.UI.WebControls.Button btnSaveService;
     }
 }

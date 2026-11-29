@@ -25,6 +25,7 @@ namespace OneGovernment.Models
         public string PhoneNumber { get; set; }
         public int Age { get; set; }
         public string Role { get; set; } = "Citizen";
+        public string Status { get; set; } = "Active";
         public string Password { get; set; }
 
         public override string GetSummary()

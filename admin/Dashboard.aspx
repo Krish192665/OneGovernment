@@ -95,12 +95,11 @@
 
         <!-- 4 Cards matching PDF Page 19 -->
         <div class="dash-grid">
-            <!-- Total Users: 1,248 -->
+            <!-- Total Users -->
             <div class="metric-card">
                 <div class="metric-info">
                     <span class="metric-title">Total Users</span>
-                    <span class="metric-value">1,248</span>
-                    <!-- <span class="metric-growth">+10% <span>vs last month</span></span> -->
+                    <span class="metric-value"><asp:Literal ID="litTotalUsers" runat="server" Text="0" /></span>
                 </div>
                 <div class="metric-icon-box">
                     <svg viewBox="0 0 24 24">
@@ -112,12 +111,11 @@
                 </div>
             </div>
 
-            <!-- Total Services: 24 -->
+            <!-- Total Services -->
             <div class="metric-card">
                 <div class="metric-info">
                     <span class="metric-title">Total Services</span>
-                    <span class="metric-value">24</span>
-                    <!-- <span class="metric-growth">+8% <span>vs last month</span></span> -->
+                    <span class="metric-value"><asp:Literal ID="litTotalServices" runat="server" Text="0" /></span>
                 </div>
                 <div class="metric-icon-box">
                     <svg viewBox="0 0 24 24">
@@ -129,12 +127,11 @@
                 </div>
             </div>
 
-            <!-- Total Forms: 156 -->
+            <!-- Total Forms -->
             <div class="metric-card">
                 <div class="metric-info">
                     <span class="metric-title">Total Forms</span>
-                    <span class="metric-value">156</span>
-                    <!-- <span class="metric-growth">+15% <span>vs last month</span></span> -->
+                    <span class="metric-value"><asp:Literal ID="litTotalForms" runat="server" Text="0" /></span>
                 </div>
                 <div class="metric-icon-box">
                     <svg viewBox="0 0 24 24">
@@ -146,12 +143,11 @@
                 </div>
             </div>
 
-            <!-- Total Applications: 2,358 -->
+            <!-- Total Applications -->
             <div class="metric-card">
                 <div class="metric-info">
                     <span class="metric-title">Total Applications</span>
-                    <span class="metric-value">2,358</span>
-                    <!-- <span class="metric-growth">+10% <span>vs last month</span></span> -->
+                    <span class="metric-value"><asp:Literal ID="litTotalApps" runat="server" Text="0" /></span>
                 </div>
                 <div class="metric-icon-box">
                     <svg viewBox="0 0 24 24">
@@ -187,16 +183,16 @@
                             <ItemTemplate>
                                 <tr>
                                     <td class="td-id">
-                                        <%# Eval("ApplicationId") %>
+                                        <%# Eval("ApplicationNo") %>
                                     </td>
                                     <td class="td-bold">
-                                        <%# Eval("Service") %>
+                                        <%# Eval("ServiceCategory") %>
                                     </td>
                                     <td>
-                                        <%# Eval("Applicant") %>
+                                        <%# Eval("ApplicantName") %>
                                     </td>
                                     <td>
-                                        <%# Eval("SubmissionDate") %>
+                                        <%# Eval("CreatedAt", "{0:dd MMM yyyy}") %>
                                     </td>
                                     <td>
                                         <span class='badge badge-<%# Eval("Status").ToString().ToLower() %>'>

@@ -1,36 +1,102 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using OneGovernment.Models;
 
 namespace OneGovernment.Admin
 {
     public partial class Forms : System.Web.UI.Page
     {
-        public class FormItem
-        {
-            public string FormId { get; set; }
-            public string FormName { get; set; }
-            public string AssociatedService { get; set; }
-            public string Status { get; set; }
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                // In-memory static demo data matching PDF Page 22 exactly (No Database)
-                var list = new List<FormItem>
-                {
-                    new FormItem { FormId = "FRM-201", FormName = "Form 1A - Fresh Passport Request", AssociatedService = "Passport Renewal", Status = "Active" },
-                    new FormItem { FormId = "FRM-202", FormName = "Form 4 - Permanent Driver License", AssociatedService = "Driving License", Status = "Active" },
-                    new FormItem { FormId = "FRM-203", FormName = "Form 9 - Re-issuing Vital Stats Record", AssociatedService = "Birth Certificate", Status = "Active" },
-                    new FormItem { FormId = "FRM-204", FormName = "Form 16D - General Income Reporting", AssociatedService = "Tax Filing", Status = "Active" },
-                    new FormItem { FormId = "FRM-205", FormName = "Form BR-2 - New Business Slate", AssociatedService = "Business Register", Status = "Active" },
-                    new FormItem { FormId = "FRM-206", FormName = "Form P-1 - Pensioner Declaration Form", AssociatedService = "Pension Scheme", Status = "Active" }
-                };
-
-                rptForms.DataSource = list;
-                rptForms.DataBind();
+                LoadForms();
             }
+        }
+
+        private void LoadForms()
+        {
+            var list = DbHelper.GetAllForms();
+            rptForms.DataSource = list;
+            rptForms.DataBind();
+        }
+
+        protected void btnOpenAddForm_Click(object sender, EventArgs e)
+        {
+            hdnModalFormId.Value = "";
+            formModalTitle.InnerText = "Add New Form";
+            txtModalFormName.Text = "";
+            ddlModalFormService.SelectedIndex = 0;
+            ddlModalFormStatus.SelectedValue = "Active";
+
+            ClientScript.RegisterStartupScript(this.GetType(), "openModal", "openAdminModal('addFormModal');", true);
+        }
+
+        protected void rptForms_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int formId = Convert.ToInt32(e.CommandArgument);
+
+            if (e.CommandName == "DeleteForm")
+            {
+                bool deleted = DbHelper.DeleteForm(formId);
+                LoadForms();
+                string msg = deleted ? $"Form #{formId} deleted successfully." : "Could not delete form.";
+                string status = deleted ? "ok" : "err";
+                ClientScript.RegisterStartupScript(this.GetType(), "toast", $"showAdminToast('{msg}', '{status}');", true);
+            }
+            else if (e.CommandName == "EditForm")
+            {
+                var forms = DbHelper.GetAllForms();
+                var frm = forms.FirstOrDefault(f => f.FormId == formId);
+                if (frm != null)
+                {
+                    hdnModalFormId.Value = frm.FormId.ToString();
+                    formModalTitle.InnerText = $"Edit Form ({frm.FormCode})";
+                    txtModalFormName.Text = frm.FormName;
+
+                    if (ddlModalFormService.Items.FindByValue(frm.AssociatedService) != null)
+                        ddlModalFormService.SelectedValue = frm.AssociatedService;
+
+                    if (ddlModalFormStatus.Items.FindByValue(frm.Status) != null)
+                        ddlModalFormStatus.SelectedValue = frm.Status;
+
+                    ClientScript.RegisterStartupScript(this.GetType(), "openModal", "openAdminModal('addFormModal');", true);
+                }
+            }
+        }
+
+        protected void btnSaveForm_Click(object sender, EventArgs e)
+        {
+            string name = txtModalFormName.Text.Trim();
+            string service = ddlModalFormService.SelectedValue;
+            string status = ddlModalFormStatus.SelectedValue;
+
+            if (string.IsNullOrEmpty(name))
+            {
+                ClientScript.RegisterStartupScript(this.GetType(), "toast", "showAdminToast('Form Name is required.', 'err');", true);
+                return;
+            }
+
+            bool success;
+            string actionText;
+
+            if (int.TryParse(hdnModalFormId.Value, out int id) && id > 0)
+            {
+                success = DbHelper.UpdateForm(id, name, service, status);
+                actionText = "updated";
+            }
+            else
+            {
+                success = DbHelper.CreateForm(name, service, status);
+                actionText = "created";
+            }
+
+            LoadForms();
+            string toastMsg = success ? $"Form {actionText} successfully!" : $"Failed to {actionText} form.";
+            string toastType = success ? "ok" : "err";
+            ClientScript.RegisterStartupScript(this.GetType(), "toast", $"showAdminToast('{toastMsg}', '{toastType}');", true);
         }
     }
 }

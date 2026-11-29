@@ -8,5 +8,7 @@ namespace OneGovernment.Admin {
     
     public partial class Applications {
         protected global::System.Web.UI.WebControls.Repeater rptApplications;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl viewAppTitle;
+        protected global::System.Web.UI.WebControls.Literal litAppDetails;
     }
 }

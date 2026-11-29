@@ -7,6 +7,14 @@
 namespace OneGovernment.Admin {
     
     public partial class Faq {
+        protected global::System.Web.UI.WebControls.Button btnOpenAddFaq;
         protected global::System.Web.UI.WebControls.Repeater rptFaq;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl faqModalTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hdnModalFaqId;
+        protected global::System.Web.UI.WebControls.TextBox txtModalFaqQuestion;
+        protected global::System.Web.UI.WebControls.TextBox txtModalFaqAnswer;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalFaqCategory;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalFaqStatus;
+        protected global::System.Web.UI.WebControls.Button btnSaveFaq;
     }
 }

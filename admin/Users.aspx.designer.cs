@@ -7,6 +7,14 @@
 namespace OneGovernment.Admin {
     
     public partial class Users {
+        protected global::System.Web.UI.WebControls.Button btnOpenAddUser;
         protected global::System.Web.UI.WebControls.Repeater rptUsers;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl userModalTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hdnModalUserId;
+        protected global::System.Web.UI.WebControls.TextBox txtModalUserName;
+        protected global::System.Web.UI.WebControls.TextBox txtModalUserEmail;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalUserRole;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalUserStatus;
+        protected global::System.Web.UI.WebControls.Button btnSaveUser;
     }
 }

@@ -7,6 +7,10 @@
 namespace OneGovernment.Admin {
     
     public partial class Dashboard {
+        protected global::System.Web.UI.WebControls.Literal litTotalUsers;
+        protected global::System.Web.UI.WebControls.Literal litTotalServices;
+        protected global::System.Web.UI.WebControls.Literal litTotalForms;
+        protected global::System.Web.UI.WebControls.Literal litTotalApps;
         protected global::System.Web.UI.WebControls.Repeater rptRecentApps;
     }
 }

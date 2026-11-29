@@ -7,6 +7,14 @@
 namespace OneGovernment.Admin {
     
     public partial class Contact {
+        protected global::System.Web.UI.WebControls.Button btnOpenNewTicket;
         protected global::System.Web.UI.WebControls.Repeater rptTickets;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ticketModalTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hdnModalTicketId;
+        protected global::System.Web.UI.WebControls.TextBox txtModalTicketName;
+        protected global::System.Web.UI.WebControls.TextBox txtModalTicketEmail;
+        protected global::System.Web.UI.WebControls.TextBox txtModalTicketProblem;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalTicketStatus;
+        protected global::System.Web.UI.WebControls.Button btnSaveTicket;
     }
 }

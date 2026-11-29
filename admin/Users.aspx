@@ -7,16 +7,11 @@
     <asp:Content ID="MainContent" ContentPlaceHolderID="MainContent" runat="server">
         <div class="page-top-row">
             <h1 class="page-heading" style="margin-bottom:0;">Users Management</h1>
-            <button type="button" class="btn btn-primary" onclick="openAdminModal('addUserModal')">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 4v16m8-8H4"></path>
-                </svg>
-                <span> Add User</span>
-            </button>
+            <button type="button" class="btn btn-primary" onclick="openCreateUserModal()">+ Add User</button>
+            <asp:Button ID="btnOpenAddUser" runat="server" Text="+ Add User" CssClass="btn btn-primary" style="display:none;" OnClick="btnOpenAddUser_Click" />
         </div>
 
         <div class="card">
-            <!-- Table controls matching PDF Page 20 -->
             <div class="table-controls">
                 <div class="search-group">
                     <div class="search-wrap">
@@ -31,12 +26,13 @@
                         onchange="filterTableDropdown('userRoleFilter', 'usersTable', 3)">
                         <option value="all">All Roles</option>
                         <option value="Admin">Admin</option>
-                        <option value="User">User</option>
+                        <option value="Officer">Officer</option>
+                        <option value="Citizen">Citizen</option>
+                        <option value="Student">Student</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Table matching PDF Page 20 -->
             <div class="table-wrap">
                 <table class="data-table" id="usersTable">
                     <thead>
@@ -50,11 +46,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <asp:Repeater ID="rptUsers" runat="server">
+                        <asp:Repeater ID="rptUsers" runat="server" OnItemCommand="rptUsers_ItemCommand">
                             <ItemTemplate>
                                 <tr>
                                     <td class="td-id">
-                                        <%# Eval("UserId") %>
+                                        #USR-<%# Eval("UserId") %>
                                     </td>
                                     <td class="td-bold">
                                         <%# Eval("Name") %>
@@ -72,29 +68,23 @@
                                     </td>
                                     <td>
                                         <div class="action-icons">
-                                            <button type="button" class="icon-btn edit" title="Edit"
-                                                onclick="editUser('<%# Eval(" UserId") %>', '<%# Eval("Name") %>', '<%#
-                                                        Eval("Email") %>', '<%# Eval("Role") %>')">
-                                                            <svg viewBox="0 0 24 24">
-                                                                <path
-                                                                    d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7">
-                                                                </path>
-                                                                <path
-                                                                    d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z">
-                                                                </path>
-                                                            </svg>
-                                            </button>
-                                            <button type="button" class="icon-btn del" title="Delete"
-                                                onclick="deleteUserRow(this, '<%# Eval(" UserId") %>')">
+                                            <asp:LinkButton ID="btnEdit" runat="server" CssClass="icon-btn edit" ToolTip="Edit"
+                                                CommandName="EditUser" CommandArgument='<%# Eval("UserId") %>'>
+                                                <svg viewBox="0 0 24 24">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                                </svg>
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnDelete" runat="server" CssClass="icon-btn del" ToolTip="Delete"
+                                                CommandName="DeleteUser" CommandArgument='<%# Eval("UserId") %>'
+                                                OnClientClick="return confirm('Are you sure you want to permanently delete this user?');">
                                                 <svg viewBox="0 0 24 24">
                                                     <polyline points="3 6 5 6 21 6"></polyline>
-                                                    <path
-                                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
-                                                    </path>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                     <line x1="10" y1="11" x2="10" y2="17"></line>
                                                     <line x1="14" y1="11" x2="14" y2="17"></line>
                                                 </svg>
-                                            </button>
+                                            </asp:LinkButton>
                                         </div>
                                     </td>
                                 </tr>
@@ -104,14 +94,7 @@
                 </table>
 
                 <div class="table-footer">
-                    <span>Showing 1 to 5 of 24 entries</span>
-                    <div class="pagination">
-                        <button type="button" class="page-btn" disabled>Previous</button>
-                        <button type="button" class="page-btn active">1</button>
-                        <button type="button" class="page-btn">2</button>
-                        <button type="button" class="page-btn">3</button>
-                        <button type="button" class="page-btn">Next</button>
-                    </div>
+                    <span>Active records connected live to OneGovernment database</span>
                 </div>
             </div>
         </div>
@@ -120,67 +103,75 @@
         <div class="modal-bg" id="addUserModal">
             <div class="modal-box">
                 <div class="modal-head">
-                    <h3 id="userModalTitle">Add New User</h3>
+                    <h3 id="userModalTitle" runat="server">Add New User</h3>
                     <button type="button" class="modal-close" onclick="closeAdminModal('addUserModal')">&times;</button>
                 </div>
+                <asp:HiddenField ID="hdnModalUserId" runat="server" Value="" />
                 <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="modalUserName" placeholder="e.g. Dr. Emily Okonkwo" />
+                    <label>Full Name *</label>
+                    <asp:TextBox ID="txtModalUserName" runat="server" placeholder="e.g. Ramesh Patel" />
                 </div>
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="modalUserEmail" placeholder="emily@government.in" />
+                    <label>Email Address *</label>
+                    <asp:TextBox ID="txtModalUserEmail" runat="server" placeholder="ramesh@gmail.com" />
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <asp:TextBox ID="txtModalUserPhone" runat="server" placeholder="e.g. 9876543210" />
+                </div>
+                <div class="form-group">
+                    <label>Password <span id="pwdHint" style="font-size:0.8rem; color:#64748b; font-weight:normal;">(Default: Password123!)</span></label>
+                    <asp:TextBox ID="txtModalUserPassword" runat="server" TextMode="Password" placeholder="Enter password (optional)" />
                 </div>
                 <div class="form-group">
                     <label>Role</label>
-                    <select id="modalUserRole">
-                        <option value="Admin">Admin</option>
-                        <option value="User">User</option>
-                    </select>
+                    <asp:DropDownList ID="ddlModalUserRole" runat="server">
+                        <asp:ListItem Value="Citizen">Citizen</asp:ListItem>
+                        <asp:ListItem Value="Admin">Admin</asp:ListItem>
+                        <asp:ListItem Value="Officer">Officer</asp:ListItem>
+                        <asp:ListItem Value="Student">Student</asp:ListItem>
+                    </asp:DropDownList>
                 </div>
                 <div class="form-group">
                     <label>Status</label>
-                    <select id="modalUserStatus">
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                    </select>
+                    <asp:DropDownList ID="ddlModalUserStatus" runat="server">
+                        <asp:ListItem Value="Active">Active</asp:ListItem>
+                        <asp:ListItem Value="Inactive">Inactive</asp:ListItem>
+                    </asp:DropDownList>
                 </div>
                 <div class="modal-foot">
-                    <button type="button" class="btn btn-outline"
-                        onclick="closeAdminModal('addUserModal')">Cancel</button>
-                    <button type="button" class="btn btn-primary" onclick="saveUserDemo()">Save User</button>
+                    <button type="button" class="btn btn-outline" onclick="closeAdminModal('addUserModal')">Cancel</button>
+                    <asp:Button ID="btnSaveUser" runat="server" CssClass="btn btn-primary" Text="Save User" OnClick="btnSaveUser_Click" />
                 </div>
             </div>
         </div>
     </asp:Content>
 
     <asp:Content ID="ScriptsContent" ContentPlaceHolderID="ScriptsContent" runat="server">
-        <script>
-            function editUser(id, name, email, role) {
-                document.getElementById('userModalTitle').innerText = 'Edit User (' + id + ')';
-                document.getElementById('modalUserName').value = name;
-                document.getElementById('modalUserEmail').value = email;
-                document.getElementById('modalUserRole').value = role;
+        <script type="text/javascript">
+            function openCreateUserModal() {
+                var hdn = document.getElementById('<%= hdnModalUserId.ClientID %>');
+                var title = document.getElementById('<%= userModalTitle.ClientID %>');
+                var name = document.getElementById('<%= txtModalUserName.ClientID %>');
+                var email = document.getElementById('<%= txtModalUserEmail.ClientID %>');
+                var phone = document.getElementById('<%= txtModalUserPhone.ClientID %>');
+                var pwd = document.getElementById('<%= txtModalUserPassword.ClientID %>');
+                var role = document.getElementById('<%= ddlModalUserRole.ClientID %>');
+                var status = document.getElementById('<%= ddlModalUserStatus.ClientID %>');
+
+                if (hdn) hdn.value = '';
+                if (title) title.innerText = 'Add New User';
+                if (name) name.value = '';
+                if (email) email.value = '';
+                if (phone) phone.value = '';
+                if (pwd) pwd.value = '';
+                if (role) role.value = 'Citizen';
+                if (status) status.value = 'Active';
+
+                var hint = document.getElementById('pwdHint');
+                if (hint) hint.innerText = '(Default: Password123!)';
+
                 openAdminModal('addUserModal');
-            }
-
-            function deleteUserRow(btn, id) {
-                if (confirm('Are you sure you want to delete user ' + id + '?')) {
-                    const tr = btn.closest('tr');
-                    if (tr) tr.remove();
-                    showAdminToast('User ' + id + ' removed (demo)', 'ok');
-                }
-            }
-
-            function saveUserDemo() {
-                const name = document.getElementById('modalUserName').value.trim();
-                const email = document.getElementById('modalUserEmail').value.trim();
-                if (!name || !email) {
-                    showAdminToast('Please fill all fields', 'err');
-                    return;
-                }
-                closeAdminModal('addUserModal');
-                showAdminToast('User saved successfully (demo)', 'ok');
             }
         </script>
     </asp:Content>

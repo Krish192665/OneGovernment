@@ -7,6 +7,13 @@
 namespace OneGovernment.Admin {
     
     public partial class Forms {
+        protected global::System.Web.UI.WebControls.Button btnOpenAddForm;
         protected global::System.Web.UI.WebControls.Repeater rptForms;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl formModalTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hdnModalFormId;
+        protected global::System.Web.UI.WebControls.TextBox txtModalFormName;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalFormService;
+        protected global::System.Web.UI.WebControls.DropDownList ddlModalFormStatus;
+        protected global::System.Web.UI.WebControls.Button btnSaveForm;
     }
 }
