@@ -1,7 +1,6 @@
-﻿using System;
-using System.Text.RegularExpressions;
+using System;
 using System.Web.UI;
-using System.Web.UI.WebControls;
+using OneGovernment.Models;
 
 namespace OneGovernment
 {
@@ -10,68 +9,66 @@ namespace OneGovernment
         protected void Page_Load(object sender, EventArgs e)
         {
             UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
-        }
 
-        protected void cvCitizenEmail_ServerValidate(object source, ServerValidateEventArgs args)
-        {
-            string email = (args.Value ?? "").Trim();
-            var validator = (CustomValidator)source;
-
-            if (string.IsNullOrEmpty(email))
+            if (!IsPostBack)
             {
-                validator.ErrorMessage = "Email address is required.";
-                args.IsValid = false;
-                return;
+                // Auto-fill logged-in citizen details if available
+                if (Session["DisplayName"] != null)
+                {
+                    txtCitizenName.Text = Session["DisplayName"].ToString();
+                }
+                if (Session["Email"] != null)
+                {
+                    txtCitizenEmail.Text = Session["Email"].ToString();
+                }
+                if (Session["PhoneNumber"] != null)
+                {
+                    txtCitizenPhone.Text = Session["PhoneNumber"].ToString();
+                }
             }
-
-            string pattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
-            if (!Regex.IsMatch(email, pattern))
-            {
-                validator.ErrorMessage = "Please enter a valid email address.";
-                args.IsValid = false;
-                return;
-            }
-
-            args.IsValid = true;
         }
 
         protected void btnSubmitInquiry_Click(object sender, EventArgs e)
         {
             Page.Validate("ContactGroup");
-
             if (!Page.IsValid)
             {
                 return;
             }
 
-            string name = txtCitizenName.Text.Trim();
-            string email = txtCitizenEmail.Text.Trim();
+            string name = (txtCitizenName.Text ?? "").Trim();
+            string email = (txtCitizenEmail.Text ?? "").Trim();
+            string phone = (txtCitizenPhone.Text ?? "").Trim();
             string category = ddlDepartment.SelectedValue;
-            string phone = txtCitizenPhone.Text.Trim();
-            string subject = txtCitizenSubject.Text.Trim();
-            string message = txtCitizenMessage.Text.Trim();
+            string subject = (txtCitizenSubject.Text ?? "").Trim();
+            string message = (txtCitizenMessage.Text ?? "").Trim();
+
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(subject) || string.IsNullOrEmpty(message))
+            {
+                pnlContactAlert.Visible = true;
+                pnlContactAlert.CssClass = "alert-box alert-danger";
+                litContactAlert.Text = "Please fill in all required fields marked with *.";
+                return;
+            }
 
             try
             {
-                bool saved = OneGovernment.Models.DbHelper.SaveContactInquiry(name, email, phone, category, subject, message);
-                string ticketNo = "OG-" + new Random().Next(100000, 999999);
+                bool saved = DbHelper.SaveContactInquiry(name, email, phone, category, subject, message);
+                string ticketNo = "TKT-" + DateTime.Now.Year + "-" + new Random().Next(1000, 9999);
 
                 pnlContactAlert.Visible = true;
-                pnlContactAlert.CssClass = "form-alert-success";
-                litContactAlert.Text = "<strong>Thank you, " + Server.HtmlEncode(name) + "!</strong> Your inquiry has been successfully submitted to the One Government desk. Your reference ticket ID is <strong>#" + ticketNo + "</strong>. Our support officer will contact you at " + Server.HtmlEncode(email) + " shortly.";
+                pnlContactAlert.CssClass = "alert-box alert-success";
+                litContactAlert.Text = "<strong>Inquiry Submitted Successfully!</strong> Thank you, " + Server.HtmlEncode(name) + ". Your reference ticket is <strong>#" + ticketNo + "</strong>. Our support officer will get back to you at " + Server.HtmlEncode(email) + " shortly.";
 
-                // Clear input fields
-                txtCitizenName.Text = "";
-                txtCitizenEmail.Text = "";
-                txtCitizenPhone.Text = "";
+                // Clear message & subject for clean state
                 txtCitizenSubject.Text = "";
                 txtCitizenMessage.Text = "";
             }
             catch (Exception ex)
             {
                 pnlContactAlert.Visible = true;
-                pnlContactAlert.CssClass = "field-error";
-                litContactAlert.Text = "An error occurred while saving your inquiry: " + Server.HtmlEncode(ex.Message);
+                pnlContactAlert.CssClass = "alert-box alert-danger";
+                litContactAlert.Text = "An error occurred while submitting your inquiry: " + Server.HtmlEncode(ex.Message);
             }
         }
     }

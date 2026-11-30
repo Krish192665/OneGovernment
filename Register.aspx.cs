@@ -32,11 +32,13 @@ namespace OneGovernment
 
             string name = NameTextBox.Text.Trim();
             string email = EmailTextBox.Text.Trim();
+            string phone = PhoneTextBox != null ? PhoneTextBox.Text.Trim() : "";
             string password = PasswordTextBox.Text.Trim();
 
             int age = 0;
             int.TryParse(AgeTextBox?.Text, out age);
             string role = RoleDropDown?.SelectedValue ?? "Citizen";
+            if (string.IsNullOrEmpty(role)) role = "Citizen";
 
             try
             {
@@ -45,7 +47,7 @@ namespace OneGovernment
                 {
                     FullName = name,
                     Email = email,
-                    PhoneNumber = "",
+                    PhoneNumber = phone,
                     Age = age,
                     Role = role,
                     Password = password
@@ -64,9 +66,28 @@ namespace OneGovernment
                     Session["Role"] = user.Role;
                     Session["PhoneNumber"] = user.PhoneNumber;
 
-                    // Redirect user to Home page
-                    Response.Redirect("Home.aspx", false);
-                    Context.ApplicationInstance.CompleteRequest();
+                    // Immediately synchronize client-side profile (localStorage) with the newly registered user's details
+                    string jsName = HttpUtility.JavaScriptStringEncode(user.FullName ?? "");
+                    string jsEmail = HttpUtility.JavaScriptStringEncode(user.Email ?? "");
+                    string jsPhone = HttpUtility.JavaScriptStringEncode(user.PhoneNumber ?? "");
+                    string jsRole = HttpUtility.JavaScriptStringEncode(user.Role ?? "Citizen");
+
+                    string script = $@"
+                        try {{
+                            var newProfile = {{
+                                name: '{jsName}',
+                                email: '{jsEmail}',
+                                mobile: '{jsPhone}',
+                                age: '{user.Age}',
+                                role: '{jsRole}',
+                                category: 'General',
+                                photo: ''
+                            }};
+                            localStorage.setItem('oneGovernmentProfile', JSON.stringify(newProfile));
+                        }} catch (e) {{ }}
+                        window.location.href = 'Profile.aspx';";
+
+                    ClientScript.RegisterStartupScript(this.GetType(), "UpdateProfileOnRegister", script, true);
                 }
                 else
                 {

@@ -289,8 +289,8 @@
                 </button>
             </div>
             <input type="file" id="profilePhotoFileInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoChange(event);" />
-            <h2 class="profile-name" id="profileName"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.FullName) : "Ramjibhai Pandey" %></h2>
-            <p class="profile-email" id="profileEmail"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Email) : "ram@gmail.com" %></p>
+            <h2 class="profile-name" id="profileName"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.FullName) ? Server.HtmlEncode(CurrentUser.FullName) : "Citizen" %></h2>
+            <p class="profile-email" id="profileEmail"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Email) ? Server.HtmlEncode(CurrentUser.Email) : "citizen@gov.in" %></p>
             <p class="profile-summary-note">A single place to review your citizen account details.</p>
         </aside>
 
@@ -307,113 +307,49 @@
             </div>
 
             <div class="profile-details-grid">
-                <div class="profile-detail"><p class="profile-detail-label">Full name</p><p class="profile-detail-value" id="detailName"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.FullName) : "Ramjibhai Pandey" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Email address</p><p class="profile-detail-value" id="detailEmail"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Email) : "ram@gmail.com" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Mobile number</p><p class="profile-detail-value" id="detailMobile"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.PhoneNumber) ? Server.HtmlEncode(CurrentUser.PhoneNumber) : "9876543210" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Date of birth</p><p class="profile-detail-value" id="detailDob">15 April 1969</p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Age</p><p class="profile-detail-value" id="detailAge"><%= CurrentUser != null && CurrentUser.Age > 0 ? CurrentUser.Age.ToString() : "57" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Role</p><p class="profile-detail-value" id="detailRole"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Role) : "Citizen" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Service category</p><p class="profile-detail-value" id="detailCategory">RTO</p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Full name</p><p class="profile-detail-value" id="detailName"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.FullName) ? Server.HtmlEncode(CurrentUser.FullName) : "Citizen" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Email address</p><p class="profile-detail-value" id="detailEmail"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Email) ? Server.HtmlEncode(CurrentUser.Email) : "citizen@gov.in" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Mobile number</p><p class="profile-detail-value" id="detailMobile"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.PhoneNumber) ? Server.HtmlEncode(CurrentUser.PhoneNumber) : "Not Provided" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Registered date</p><p class="profile-detail-value" id="detailDob"><%= CurrentUser != null && CurrentUser.CreatedAt != DateTime.MinValue ? CurrentUser.CreatedAt.ToString("dd MMMM yyyy") : "Active Member" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Age</p><p class="profile-detail-value" id="detailAge"><%= CurrentUser != null && CurrentUser.Age > 0 ? CurrentUser.Age.ToString() : "-" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Role</p><p class="profile-detail-value" id="detailRole"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Role) ? Server.HtmlEncode(CurrentUser.Role) : "Citizen" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Status</p><p class="profile-detail-value" id="detailCategory"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Status) ? Server.HtmlEncode(CurrentUser.Status) : "Active" %></p></div>
             </div>
 
             <div class="profile-details-footer">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-                To change any details, update the fields below or use Edit in Settings.
-            </div>
-
-            <!-- Profile Update Form with Proper ASP.NET & Custom Validation -->
-            <div style="margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--profile-line);">
-                <h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--profile-ink);">Update Profile Details</h3>
-                <p style="margin: 0 0 16px; font-size: 13px; color: var(--profile-muted);">Modify your citizen credentials and save them directly to the database.</p>
-
-                <asp:Label ID="lblProfileStatus" runat="server" EnableViewState="false" />
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155;">Full Name *</label>
-                        <asp:TextBox ID="txtProfileName" runat="server" placeholder="e.g. Ramesh Pandey" Style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;outline:none;box-sizing:border-box;" />
-                        <asp:RequiredFieldValidator ID="rfvProfileName" runat="server" ControlToValidate="txtProfileName" ErrorMessage="Full name is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ProfileGroup" />
-                    </div>
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155;">Email Address *</label>
-                        <asp:TextBox ID="txtProfileEmail" runat="server" placeholder="e.g. ramesh@example.com" Style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;outline:none;box-sizing:border-box;" />
-                        <asp:CustomValidator ID="cvProfileEmail" runat="server" 
-                            ControlToValidate="txtProfileEmail" 
-                            ClientValidationFunction="validateProfileEmail" 
-                            OnServerValidate="cvProfileEmail_ServerValidate" 
-                            ErrorMessage="Please enter a valid email address." 
-                            CssClass="field-error" 
-                            Display="Dynamic" 
-                            ValidationGroup="ProfileGroup" 
-                            ValidateEmptyText="true" />
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155;">Mobile Number *</label>
-                        <asp:TextBox ID="txtProfilePhone" runat="server" placeholder="10-digit mobile" MaxLength="10" Style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;outline:none;box-sizing:border-box;" />
-                        <asp:RequiredFieldValidator ID="rfvProfilePhone" runat="server" ControlToValidate="txtProfilePhone" ErrorMessage="Mobile number is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ProfileGroup" />
-                        <asp:RegularExpressionValidator ID="revProfilePhone" runat="server" ControlToValidate="txtProfilePhone" ValidationExpression="^[0-9]{10}$" ErrorMessage="Enter a valid 10-digit mobile number." CssClass="field-error" Display="Dynamic" ValidationGroup="ProfileGroup" />
-                    </div>
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155;">Age *</label>
-                        <asp:TextBox ID="txtProfileAge" runat="server" TextMode="Number" placeholder="e.g. 35" Style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;outline:none;box-sizing:border-box;" />
-                        <asp:RequiredFieldValidator ID="rfvProfileAge" runat="server" ControlToValidate="txtProfileAge" ErrorMessage="Age is required." CssClass="field-error" Display="Dynamic" ValidationGroup="ProfileGroup" />
-                        <asp:RangeValidator ID="rvProfileAge" runat="server" ControlToValidate="txtProfileAge" MinimumValue="1" MaximumValue="120" Type="Integer" ErrorMessage="Age must be between 1 and 120." CssClass="field-error" Display="Dynamic" ValidationGroup="ProfileGroup" />
-                    </div>
-                </div>
-
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155;">Role</label>
-                    <asp:DropDownList ID="ddlProfileRole" runat="server" Style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;outline:none;background:#fff;box-sizing:border-box;">
-                        <asp:ListItem Value="Citizen">Citizen</asp:ListItem>
-                        <asp:ListItem Value="Student">Student</asp:ListItem>
-                        <asp:ListItem Value="Officer">Officer</asp:ListItem>
-                        <asp:ListItem Value="Peopel">Peopel</asp:ListItem>
-                        <asp:ListItem Value="Other">Other</asp:ListItem>
-                    </asp:DropDownList>
-                </div>
-
-                <div>
-                    <asp:Button ID="btnSaveProfile" runat="server" Text="Save Profile Changes" OnClick="btnSaveProfile_Click" ValidationGroup="ProfileGroup" Style="border:none;cursor:pointer;background:#1e6fd8;color:#fff;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;" />
-                </div>
+                To change any account details, click "Edit in Settings" above.
             </div>
         </main>
     </div>
 </div>
 
 <script type="text/javascript">
-    function validateProfileEmail(source, args) {
-        var email = (args.Value || "").trim();
-        if (email === "") {
-            source.errormessage = "Email address is required.";
-            args.IsValid = false;
-            return;
-        }
-        var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if (!emailPattern.test(email)) {
-            source.errormessage = "Please enter a valid email address.";
-            args.IsValid = false;
-            return;
-        }
-        args.IsValid = true;
-    }
-
     (function () {
-        setDefaultAvatar(document.getElementById('profileName').textContent);
+        var nameElem = document.getElementById('profileName');
+        var emailElem = document.getElementById('profileEmail');
+        var dbName = (nameElem ? nameElem.textContent : '').trim() || 'Citizen';
+        var dbEmail = (emailElem ? emailElem.textContent : '').trim().toLowerCase();
+
+        setDefaultAvatar(dbName);
+
         try {
             var profile = JSON.parse(localStorage.getItem('oneGovernmentProfile') || 'null');
-            if (!profile) return;
 
-            setProfileText('profileName', profile.name || 'Ramjibhai Pandey');
-            setProfileText('profileEmail', profile.email || 'ram@gmail.com');
-            setProfileText('detailName', profile.name || 'Ramjibhai Pandey');
-            setProfileText('detailEmail', profile.email || 'ram@gmail.com');
-            setProfileText('detailMobile', profile.mobile || '9876543210');
-            setProfileText('detailAge', profile.age || '57');
-            setProfileText('detailGender', formatGender(profile.gender) || 'Male');
-            setProfileText('detailCategory', profile.category || 'RTO');
+            // If localStorage is empty or belongs to a different email, synchronize with current database user
+            if (!profile || !profile.email || (dbEmail && profile.email.toLowerCase() !== dbEmail)) {
+                profile = {
+                    name: dbName,
+                    email: dbEmail,
+                    mobile: (document.getElementById('detailMobile') ? document.getElementById('detailMobile').textContent : '').trim(),
+                    age: (document.getElementById('detailAge') ? document.getElementById('detailAge').textContent : '').trim(),
+                    role: (document.getElementById('detailRole') ? document.getElementById('detailRole').textContent : '').trim(),
+                    category: 'General',
+                    photo: ''
+                };
+                localStorage.setItem('oneGovernmentProfile', JSON.stringify(profile));
+            }
+
             if (profile.photo) {
                 var image = document.getElementById('profilePhotoPreview');
                 image.src = profile.photo;
@@ -422,17 +358,14 @@
                 if (typeof window.syncHeaderProfileAvatar === 'function') {
                     window.syncHeaderProfileAvatar(profile.photo);
                 }
-            }
-            else setDefaultAvatar(profile.name || 'Ramjibhai Pandey');
-
-            if (profile.dob) {
-                var parts = profile.dob.split('-');
-                if (parts.length === 3) {
-                    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-                    setProfileText('detailDob', date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }));
+            } else {
+                setDefaultAvatar(profile.name || dbName);
+                if (typeof window.syncHeaderProfileAvatar === 'function') {
+                    window.syncHeaderProfileAvatar('');
                 }
             }
         } catch (error) {
+            console.error("Profile sync error:", error);
         }
     })();
 

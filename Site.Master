@@ -4,7 +4,7 @@
 
 <html lang="en">
 <head runat="server"><style>
-    /* 1. Body અને HTML નો 72px ગેપ અને 980px લિમિટ હટાવો */
+    /* 1. Body and HTML normalization */
     html, 
     body, 
     body.body,
@@ -18,7 +18,7 @@
         background-color: #f8fafc !important;
     }
 
-    /* 2. ASP.NET form#ctl01 ને સીધું ટોપ પર flush કરો */
+    /* 2. ASP.NET form flush to top */
     form,
     #ctl01,
     form#ctl01,
@@ -34,7 +34,7 @@
         display: block !important;
     }
 
-    /* 3. Container ની 20px padding અને 960px/980px વિડ્થ દૂર કરો */
+    /* 3. Container override */
     .container,
     .body-content,
     .container.body-content {
@@ -49,7 +49,7 @@
         background: transparent !important;
     }
 
-    /* 4. કોઈ જૂનું અદ્રશ્ય Navbar જગ્યા રોકતું હોય તો છુપાવો */
+    /* 4. Hide legacy navbar */
     .navbar,
     .navbar-fixed-top,
     .navbar-inverse,
@@ -61,7 +61,7 @@
         padding: 0 !important;
     }
 
-    /* 5. Portal Wrapper અને Header ને એકદમ ઉપર (0px) સેટ કરો */
+    /* 5. Portal Wrapper and Header with 3-Column Centering Grid */
     .portal-wrapper {
         margin: 0 !important;
         padding: 0 !important;
@@ -76,14 +76,264 @@
         left: 0 !important;
         right: 0 !important;
         width: 100% !important;
-        height: 70px !important;
+        height: 72px !important;
         margin: 0 !important;
         margin-top: 0 !important;
-        padding: 0 36px !important;
+        padding: 0 32px !important;
         background: #ffffff !important;
         border-bottom: 1px solid #e2e8f0 !important;
         box-sizing: border-box !important;
         z-index: 9999 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+
+    .portal-brand {
+        position: relative !important;
+        z-index: 10 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        text-decoration: none !important;
+        color: inherit !important;
+        flex-shrink: 0 !important;
+    }
+
+    .header-actions {
+        position: relative !important;
+        z-index: 10 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 14px !important;
+        margin-left: auto !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* Dead-Center Search Bar & Rich Autocomplete Dropdown */
+    .header-search {
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        width: 520px !important;
+        max-width: calc(100% - 640px) !important;
+        margin: 0 !important;
+        z-index: 20 !important;
+        display: flex !important;
+        align-items: center !important;
+        background: #f8fafc !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 999px !important;
+        padding: 0 16px !important;
+        height: 44px !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03) !important;
+        transition: all 0.2s ease !important;
+        box-sizing: border-box !important;
+    }
+
+    .header-search:focus-within {
+        background: #ffffff !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    .header-search input {
+        border: none !important;
+        background: transparent !important;
+        outline: none !important;
+        box-shadow: none !important;
+        font-size: 14px !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        margin: 0 8px !important;
+        padding: 0 !important;
+    }
+
+    .header-search input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    .header-search .search-icon {
+        width: 18px !important;
+        height: 18px !important;
+        color: #64748b !important;
+        flex-shrink: 0 !important;
+        transition: color 0.15s ease !important;
+    }
+
+    .header-search:focus-within .search-icon {
+        color: #2563eb !important;
+    }
+
+    .header-search-clear {
+        background: transparent !important;
+        border: none !important;
+        color: #94a3b8 !important;
+        font-size: 20px !important;
+        cursor: pointer !important;
+        padding: 0 4px !important;
+        line-height: 1 !important;
+        display: none;
+        flex-shrink: 0 !important;
+        transition: color 0.15s ease !important;
+    }
+
+    .header-search-clear:hover {
+        color: #0f172a !important;
+    }
+
+    /* Autocomplete Dropdown Styles */
+    .search-dropdown {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 100% !important;
+        min-width: 580px !important;
+        max-width: 650px !important;
+        max-height: 440px !important;
+        overflow-y: auto !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.15) !important;
+        z-index: 99999 !important;
+        padding: 10px !important;
+        text-align: left !important;
+        box-sizing: border-box !important;
+    }
+
+    .search-result-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        transition: all 0.15s ease;
+    }
+
+    .search-result-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .search-result-card:hover, .search-result-card.active {
+        background: #f8fafc;
+        border-color: #93c5fd;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.05);
+    }
+
+    .search-result-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .search-result-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .search-result-name:hover {
+        color: #1d4ed8;
+    }
+
+    .search-result-badge {
+        font-size: 11px;
+        font-weight: 600;
+        color: #0284c7;
+        background: #e0f2fe;
+        padding: 2px 8px;
+        border-radius: 999px;
+    }
+
+    .search-action-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .search-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+    }
+
+    .pill-overview {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+
+    .pill-overview:hover {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .pill-link {
+        background: #f0fdf4;
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+
+    .pill-link:hover {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .pill-doc {
+        background: #fefce8;
+        color: #a16207;
+        border-color: #fef08a;
+    }
+
+    .pill-doc:hover {
+        background: #fef9c3;
+        color: #854d0e;
+    }
+
+    .pill-form {
+        background: #faf5ff;
+        color: #7e22ce;
+        border-color: #e9d5ff;
+    }
+
+    .pill-form:hover {
+        background: #f3e8ff;
+        color: #6b21a8;
+    }
+
+    .search-dropdown-empty {
+        padding: 16px;
+        text-align: center;
+        font-size: 13.5px;
+        color: #64748b;
+    }
+
+    .search-dropdown-header {
+        padding: 6px 12px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .user-avatar-circle {
@@ -111,7 +361,7 @@
         display: block;
     }
 </style>
-    <link runat="server" href="~/Styles/site.css" rel="stylesheet" />
+    <link runat="server" href="~/Styles/site.css?v=20261130_deadcenter" rel="stylesheet" />
 </head>
 <body>
     <form runat="server">
@@ -121,10 +371,9 @@
             <asp:ValidationSummary ID="SiteValidationSummary" runat="server" CssClass="validation-summary validation-error" HeaderText="Please fix the following errors:" />
 
             <!-- Header (shared) -->
-            <header class="portal-header">
-                <a class="portal-brand" runat="server" href="~/Home.aspx">
+            <header class="portal-header" style="position: sticky !important; top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; height: 72px !important; padding: 0 32px !important; box-sizing: border-box !important; display: flex !important; align-items: center !important; justify-content: space-between !important; z-index: 9999 !important; background: #ffffff !important; border-bottom: 1px solid #e2e8f0 !important;">
+                <a class="portal-brand" runat="server" href="~/Home.aspx" style="position: relative !important; z-index: 10 !important; display: flex !important; align-items: center !important; gap: 12px !important; flex-shrink: 0 !important; text-decoration: none !important;">
                     <div class="portal-brand-logo">
-                        <!-- simple svg logo retained -->
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 1L2 6v2h20V6L12 1zm0 3.2L18.4 6H5.6L12 4.2zM4 10v9h3v-9H4zm6 0v9h4v-9h-4zm7 0v9h3v-9h-3zM2 21v2h20v-2H2z" />
                         </svg>
@@ -135,17 +384,17 @@
                     </div>
                 </a>
 
-                <div class="header-search">
+                <div class="header-search" id="headerSearchContainer" style="position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; width: 520px !important; max-width: calc(100% - 640px) !important; margin: 0 !important; z-index: 20 !important; box-sizing: border-box !important;">
                     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" placeholder="Search services..." />
+                    <input type="text" id="globalSearchInput" placeholder="Search services (e.g. Aadhaar, Passport, RTO, Tax)..." autocomplete="off" />
+                    <button type="button" id="globalSearchClearBtn" class="header-search-clear" title="Clear search">&times;</button>
+                    <div id="searchSuggestionsDropdown" class="search-dropdown" style="display:none;"></div>
                 </div>
 
-                <div class="header-actions">
-                    
-
+                <div class="header-actions" style="position: relative !important; z-index: 10 !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; margin-left: auto !important; flex-shrink: 0 !important;">
                     <a runat="server" href="~/Profile.aspx" class="user-profile-chip" title="View Profile">
                         <div class="user-avatar-circle" id="headerAvatarCircle">
                             <svg id="headerAvatarSvg" viewBox="0 0 24 24" fill="currentColor">
@@ -155,7 +404,6 @@
                         </div>
                         <asp:Label ID="UserNameLabel" runat="server" CssClass="user-name" Text="User" />
                     </a>
-
                 </div>
             </header>
 
@@ -300,6 +548,294 @@
                         syncHeaderProfileAvatar();
                     }
                 });
+            </script>
+
+            <!-- Global Search Functionality across Website (All 15 Services) -->
+            <script type="text/javascript">
+                (function () {
+                    var appRoot = '<%= ResolveUrl("~/") %>';
+                    var searchInput = document.getElementById("globalSearchInput");
+                    var searchContainer = document.getElementById("headerSearchContainer");
+                    var searchDropdown = document.getElementById("searchSuggestionsDropdown");
+                    var clearBtn = document.getElementById("globalSearchClearBtn");
+
+                    if (!searchInput || !searchDropdown) return;
+
+                    var catalog = [
+                        {
+                            name: "Aadhaar & Identity (UIDAI)",
+                            cat: "Identity",
+                            detailUrl: "Aadhaar%20From/AadhaarDetails.aspx",
+                            portalUrl: "https://myaadhaar.uidai.gov.in/",
+                            portalName: "MyAadhaar Portal",
+                            docSummary: "POI, POA, DOB & POR Documents",
+                            formSummary: "Aadhaar Enrolment / Correction Form",
+                            keywords: "aadhaar uidai identity address update photo demographic mobile linking pvc card eid biometrics documents doc form demo apply"
+                        },
+                        {
+                            name: "Passport & Consular Services",
+                            cat: "Travel / MEA",
+                            detailUrl: "Passport%20From/PassportDetails.aspx",
+                            portalUrl: "https://www.passportindia.gov.in/psp",
+                            portalName: "Passport Seva Portal",
+                            docSummary: "Address Proof, DOB & Non-ECR Proof",
+                            formSummary: "Passport Form No. 1 & Tatkaal Form",
+                            keywords: "passport mea visa fresh passport renewal tatkaal pcc appointment travel pvr documents doc form demo apply"
+                        },
+                        {
+                            name: "Police & Citizen Safety",
+                            cat: "Public Safety",
+                            detailUrl: "Police%20From/PoliceDetails.aspx",
+                            portalUrl: "https://digitalpolice.gov.in/",
+                            portalName: "Digital Police Portal",
+                            docSummary: "Govt ID, Incident Proof & Tenant ID",
+                            formSummary: "Online FIR & Verification Request Form",
+                            keywords: "police fir tenant verification character certificate complaint police clearance lost report safety emergency documents doc form demo apply"
+                        },
+                        {
+                            name: "RTO & Driving License",
+                            cat: "Transport",
+                            detailUrl: "RTO%20From/RTODetails.aspx",
+                            portalUrl: "https://parivahan.gov.in/",
+                            portalName: "Parivahan Sewa",
+                            docSummary: "Form 1A Medical, Age & Address Proof",
+                            formSummary: "Learner & Permanent DL Form",
+                            keywords: "rto driving license dl learner rc vehicle registration road permit fitness test parivahan sarathi documents doc form demo apply"
+                        },
+                        {
+                            name: "Income Tax & PAN Services",
+                            cat: "Revenue & Finance",
+                            detailUrl: "IncomTaxes%20From/IncomTaxsDetails.aspx",
+                            portalUrl: "https://www.incometax.gov.in/",
+                            portalName: "Income Tax e-Filing",
+                            docSummary: "PAN Card, Form 16, Bank Statements",
+                            formSummary: "ITR-1 Sahaj & PAN Form 49A",
+                            keywords: "income tax tax itr pan card e-filing refund tds assessment return sahaj finance revenue documents doc form demo apply"
+                        },
+                        {
+                            name: "Electricity & Utilities",
+                            cat: "Power & Utilities",
+                            detailUrl: "Electricity%20From/ElectricityDetails.aspx",
+                            portalUrl: "https://urjavaran.gov.in/",
+                            portalName: "National Urja Portal",
+                            docSummary: "Ownership Proof, NOC & Identity Card",
+                            formSummary: "New Power Connection Application Form",
+                            keywords: "electricity power bill connection solar meter load enhancement outage complaint light grid documents doc form demo apply"
+                        },
+                        {
+                            name: "Agriculture & Farmer Welfare",
+                            cat: "Agriculture",
+                            detailUrl: "Agriculture%20From/AgricultureDetails.aspx",
+                            portalUrl: "https://pmkisan.gov.in/",
+                            portalName: "PM-Kisan Portal",
+                            docSummary: "7/12 Land Records, Khatauni & Bank Passbook",
+                            formSummary: "PM-Kisan & Fasal Bima Enrolment Form",
+                            keywords: "agriculture farmer kisan pm kisan fasal bima subsidy seed fertilizer kisan credit card crop insurance documents doc form demo apply"
+                        },
+                        {
+                            name: "Colleges & Higher Education",
+                            cat: "Higher Education",
+                            detailUrl: "Collage%20From/CollageDetail.aspx",
+                            portalUrl: "https://aishe.gov.in/",
+                            portalName: "All India Survey on Higher Education",
+                            docSummary: "10th/12th Marksheets, Transfer & Migration Cert",
+                            formSummary: "Central University Admission Form",
+                            keywords: "college university admission degree hostel marksheet merit list higher education ugc aicte documents doc form demo apply"
+                        },
+                        {
+                            name: "Students & Youth Portal",
+                            cat: "School Education",
+                            detailUrl: "Student%20From/StudentDetails.aspx",
+                            portalUrl: "https://scholarships.gov.in/",
+                            portalName: "National Scholarship Portal",
+                            docSummary: "Bonafide Certificate, Income & Caste Proof",
+                            formSummary: "National Merit Scholarship Application",
+                            keywords: "students youth scholarship fee concession hall ticket exam bus pass matric education nsp documents doc form demo apply"
+                        },
+                        {
+                            name: "Banking & Financial Schemes",
+                            cat: "Banking & Credit",
+                            detailUrl: "Banking%20From/BankingDetails.aspx",
+                            portalUrl: "https://pmjdy.gov.in/",
+                            portalName: "PM Jan-Dhan Yojana",
+                            docSummary: "Aadhaar Card, Passport Photo & Income Proof",
+                            formSummary: "Jan Dhan Account Opening Form",
+                            keywords: "banking bank account jan dhan loan mudra pension insurance sbi debit card credit documents doc form demo apply"
+                        },
+                        {
+                            name: "Railway & IRCTC Services",
+                            cat: "Railways",
+                            detailUrl: "Railway%20From/RailwayDetails.aspx",
+                            portalUrl: "https://www.irctc.co.in/",
+                            portalName: "IRCTC NextGen Portal",
+                            docSummary: "Govt Photo ID (Voter/Aadhaar/Passport)",
+                            formSummary: "Rail Travel Concession / Reservation Form",
+                            keywords: "railway train irctc ticket booking pnr status reservation seat berth tatkal concession documents doc form demo apply"
+                        },
+                        {
+                            name: "Ration Card & Food Distribution",
+                            cat: "Civil Supplies",
+                            detailUrl: "RationCard%20From/RationCardDetails.aspx",
+                            portalUrl: "https://nfsa.gov.in/",
+                            portalName: "National Food Security Portal",
+                            docSummary: "Family Income Certificate & LPG Receipt",
+                            formSummary: "New NFSA Ration Card Application Form",
+                            keywords: "ration card nfsa food grain bpl apl ration shop quota civil supplies subsidy documents doc form demo apply"
+                        },
+                        {
+                            name: "Health & Ayushman Bharat",
+                            cat: "Healthcare",
+                            detailUrl: "Health%20From/HealthDetails.aspx",
+                            portalUrl: "https://pmjay.gov.in/",
+                            portalName: "PM-JAY National Health Portal",
+                            docSummary: "Aadhaar & Ration Card / SECC Name Proof",
+                            formSummary: "Ayushman Golden Card Registration Form",
+                            keywords: "health hospital ayushman bharat pmjay doctor medical treatment insurance medicine golden card documents doc form demo apply"
+                        },
+                        {
+                            name: "Public Transport & State Transit",
+                            cat: "Transit & Travel",
+                            detailUrl: "Transport%20From/TransportDetails.aspx",
+                            portalUrl: "https://morth.nic.in/",
+                            portalName: "Ministry of Road Transport & Highways",
+                            docSummary: "Address Proof & Student/Senior Citizen ID",
+                            formSummary: "Monthly Transit Bus Pass Application",
+                            keywords: "transport bus pass metro transit route fare schedule travel monthly concession road highway documents doc form demo apply"
+                        },
+                        {
+                            name: "IT & Digital Governance Services",
+                            cat: "Digital Governance",
+                            detailUrl: "ItService_From/DetailsPage.aspx",
+                            portalUrl: "https://www.meity.gov.in/",
+                            portalName: "Ministry of Electronics & IT",
+                            docSummary: "Aadhaar, Digital Signature Certificate (DSC)",
+                            formSummary: "Citizen Digital Locker & e-Sign Application",
+                            keywords: "it digital technology meity digilocker e-governance cyber security dsc certificate software documents doc form demo apply"
+                        }
+                    ];
+
+                    var activeIndex = -1;
+
+                    function escapeHtml(str) {
+                        return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+                    }
+
+                    function renderSuggestions(query) {
+                        var q = (query || "").toLowerCase().trim();
+                        if (!q) {
+                            searchDropdown.innerHTML = "";
+                            searchDropdown.style.display = "none";
+                            clearBtn.style.display = "none";
+                            activeIndex = -1;
+                            return;
+                        }
+
+                        clearBtn.style.display = "block";
+
+                        var results = catalog.filter(function (item) {
+                            return item.name.toLowerCase().indexOf(q) !== -1 ||
+                                   item.cat.toLowerCase().indexOf(q) !== -1 ||
+                                   item.keywords.toLowerCase().indexOf(q) !== -1;
+                        });
+
+                        activeIndex = -1;
+
+                        if (results.length === 0) {
+                            searchDropdown.innerHTML = '<div class="search-dropdown-empty">No government services found for "<strong>' + escapeHtml(query) + '</strong>".<br/><span style="font-size:12px;color:#94a3b8;">Try keywords like Aadhaar, Passport, Police, RTO, Tax, etc.</span></div>';
+                            searchDropdown.style.display = "block";
+                            return;
+                        }
+
+                        var html = '<div class="search-dropdown-header"><span>Services Matching (' + results.length + ')</span><span>Quick Access</span></div>';
+
+                        results.forEach(function (res, idx) {
+                            var fullDetailUrl = appRoot + res.detailUrl;
+                            html += '<div class="search-result-card" data-idx="' + idx + '" data-url="' + fullDetailUrl + '">';
+                            html += '  <div class="search-result-head">';
+                            html += '    <a class="search-result-name" href="' + fullDetailUrl + '">';
+                            html += '      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+                            html += '      <span>' + escapeHtml(res.name) + '</span>';
+                            html += '    </a>';
+                            html += '    <span class="search-result-badge">' + escapeHtml(res.cat) + '</span>';
+                            html += '  </div>';
+                            html += '  <div class="search-action-pills">';
+                            html += '    <a class="search-pill pill-overview" href="' + fullDetailUrl + '?tab=Overview" title="View service overview">Overview</a>';
+                            html += '    <a class="search-pill pill-link" href="' + res.portalUrl + '" target="_blank" rel="noopener noreferrer" title="Open official portal">' + escapeHtml(res.portalName) + ' &#8599;</a>';
+                            html += '    <a class="search-pill pill-doc" href="' + fullDetailUrl + '?tab=Documents" title="View required documents">&#128196; ' + escapeHtml(res.docSummary) + '</a>';
+                            html += '    <a class="search-pill pill-form" href="' + fullDetailUrl + '?tab=DemoForm" title="Fill and submit demo application">&#9997; ' + escapeHtml(res.formSummary) + '</a>';
+                            html += '  </div>';
+                            html += '</div>';
+                        });
+
+                        searchDropdown.innerHTML = html;
+                        searchDropdown.style.display = "block";
+                    }
+
+                    // Input event listener
+                    searchInput.addEventListener("input", function () {
+                        renderSuggestions(this.value);
+                    });
+
+                    // Focus restores suggestions if input has query
+                    searchInput.addEventListener("focus", function () {
+                        if (this.value.trim().length > 0) {
+                            renderSuggestions(this.value);
+                        }
+                    });
+
+                    // Clear button action
+                    clearBtn.addEventListener("click", function () {
+                        searchInput.value = "";
+                        renderSuggestions("");
+                        searchInput.focus();
+                    });
+
+                    // Keyboard navigation
+                    searchInput.addEventListener("keydown", function (e) {
+                        var cards = searchDropdown.querySelectorAll(".search-result-card");
+                        if (!cards || cards.length === 0 || searchDropdown.style.display === "none") return;
+
+                        if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            activeIndex++;
+                            if (activeIndex >= cards.length) activeIndex = 0;
+                            updateHighlight(cards);
+                        } else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            activeIndex--;
+                            if (activeIndex < 0) activeIndex = cards.length - 1;
+                            updateHighlight(cards);
+                        } else if (e.key === "Enter") {
+                            if (activeIndex >= 0 && activeIndex < cards.length) {
+                                e.preventDefault();
+                                var targetUrl = cards[activeIndex].getAttribute("data-url");
+                                if (targetUrl) window.location.href = targetUrl;
+                            }
+                        } else if (e.key === "Escape") {
+                            searchDropdown.style.display = "none";
+                            activeIndex = -1;
+                        }
+                    });
+
+                    function updateHighlight(cards) {
+                        cards.forEach(function (card, idx) {
+                            if (idx === activeIndex) {
+                                card.classList.add("active");
+                                card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                            } else {
+                                card.classList.remove("active");
+                            }
+                        });
+                    }
+
+                    // Close dropdown when clicking outside
+                    document.addEventListener("click", function (e) {
+                        if (searchContainer && !searchContainer.contains(e.target)) {
+                            searchDropdown.style.display = "none";
+                            activeIndex = -1;
+                        }
+                    });
+                })();
             </script>
         </div>
     </form>

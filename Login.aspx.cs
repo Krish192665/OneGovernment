@@ -45,8 +45,29 @@ namespace OneGovernment
                     Session["Age"] = user.Age;
                     Session["PhoneNumber"] = user.PhoneNumber;
 
-                    Response.Redirect("Home.aspx", false);
-                    Context.ApplicationInstance.CompleteRequest();
+                    string jsName = HttpUtility.JavaScriptStringEncode(user.FullName ?? "");
+                    string jsEmail = HttpUtility.JavaScriptStringEncode(user.Email ?? "");
+                    string jsPhone = HttpUtility.JavaScriptStringEncode(user.PhoneNumber ?? "");
+                    string jsRole = HttpUtility.JavaScriptStringEncode(user.Role ?? "Citizen");
+
+                    string script = $@"
+                        try {{
+                            var cur = JSON.parse(localStorage.getItem('oneGovernmentProfile') || 'null');
+                            var sameUser = cur && cur.email && cur.email.toLowerCase() === '{jsEmail.ToLower()}';
+                            var updatedProfile = {{
+                                name: '{jsName}',
+                                email: '{jsEmail}',
+                                mobile: '{jsPhone}',
+                                age: '{user.Age}',
+                                role: '{jsRole}',
+                                category: (sameUser && cur.category) ? cur.category : 'General',
+                                photo: (sameUser && cur.photo) ? cur.photo : ''
+                            }};
+                            localStorage.setItem('oneGovernmentProfile', JSON.stringify(updatedProfile));
+                        }} catch(e) {{ }}
+                        window.location.href = 'Home.aspx';";
+
+                    ClientScript.RegisterStartupScript(this.GetType(), "UpdateProfileOnLogin", script, true);
                 }
                 else
                 {
