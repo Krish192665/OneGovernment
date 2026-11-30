@@ -289,8 +289,8 @@
                 </button>
             </div>
             <input type="file" id="profilePhotoFileInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoChange(event);" />
-            <h2 class="profile-name" id="profileName"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.FullName) : "Ramjibhai Pandey" %></h2>
-            <p class="profile-email" id="profileEmail"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Email) : "ram@gmail.com" %></p>
+            <h2 class="profile-name" id="profileName"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.FullName) ? Server.HtmlEncode(CurrentUser.FullName) : "Citizen" %></h2>
+            <p class="profile-email" id="profileEmail"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Email) ? Server.HtmlEncode(CurrentUser.Email) : "citizen@gov.in" %></p>
             <p class="profile-summary-note">A single place to review your citizen account details.</p>
         </aside>
 
@@ -307,13 +307,13 @@
             </div>
 
             <div class="profile-details-grid">
-                <div class="profile-detail"><p class="profile-detail-label">Full name</p><p class="profile-detail-value" id="detailName"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.FullName) : "Ramjibhai Pandey" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Email address</p><p class="profile-detail-value" id="detailEmail"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Email) : "ram@gmail.com" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Mobile number</p><p class="profile-detail-value" id="detailMobile"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.PhoneNumber) ? Server.HtmlEncode(CurrentUser.PhoneNumber) : "9876543210" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Date of birth</p><p class="profile-detail-value" id="detailDob">15 April 1969</p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Age</p><p class="profile-detail-value" id="detailAge"><%= CurrentUser != null && CurrentUser.Age > 0 ? CurrentUser.Age.ToString() : "57" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Role</p><p class="profile-detail-value" id="detailRole"><%= CurrentUser != null ? Server.HtmlEncode(CurrentUser.Role) : "Citizen" %></p></div>
-                <div class="profile-detail"><p class="profile-detail-label">Service category</p><p class="profile-detail-value" id="detailCategory">RTO</p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Full name</p><p class="profile-detail-value" id="detailName"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.FullName) ? Server.HtmlEncode(CurrentUser.FullName) : "Citizen" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Email address</p><p class="profile-detail-value" id="detailEmail"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Email) ? Server.HtmlEncode(CurrentUser.Email) : "citizen@gov.in" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Mobile number</p><p class="profile-detail-value" id="detailMobile"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.PhoneNumber) ? Server.HtmlEncode(CurrentUser.PhoneNumber) : "Not Provided" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Registered date</p><p class="profile-detail-value" id="detailDob"><%= CurrentUser != null && CurrentUser.CreatedAt != DateTime.MinValue ? CurrentUser.CreatedAt.ToString("dd MMMM yyyy") : "Active Member" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Age</p><p class="profile-detail-value" id="detailAge"><%= CurrentUser != null && CurrentUser.Age > 0 ? CurrentUser.Age.ToString() : "-" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Role</p><p class="profile-detail-value" id="detailRole"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Role) ? Server.HtmlEncode(CurrentUser.Role) : "Citizen" %></p></div>
+                <div class="profile-detail"><p class="profile-detail-label">Status</p><p class="profile-detail-value" id="detailCategory"><%= CurrentUser != null && !string.IsNullOrEmpty(CurrentUser.Status) ? Server.HtmlEncode(CurrentUser.Status) : "Active" %></p></div>
             </div>
 
             <div class="profile-details-footer">
@@ -401,19 +401,30 @@
     }
 
     (function () {
-        setDefaultAvatar(document.getElementById('profileName').textContent);
+        var nameElem = document.getElementById('profileName');
+        var emailElem = document.getElementById('profileEmail');
+        var dbName = (nameElem ? nameElem.textContent : '').trim() || 'Citizen';
+        var dbEmail = (emailElem ? emailElem.textContent : '').trim().toLowerCase();
+
+        setDefaultAvatar(dbName);
+
         try {
             var profile = JSON.parse(localStorage.getItem('oneGovernmentProfile') || 'null');
-            if (!profile) return;
 
-            setProfileText('profileName', profile.name || 'Ramjibhai Pandey');
-            setProfileText('profileEmail', profile.email || 'ram@gmail.com');
-            setProfileText('detailName', profile.name || 'Ramjibhai Pandey');
-            setProfileText('detailEmail', profile.email || 'ram@gmail.com');
-            setProfileText('detailMobile', profile.mobile || '9876543210');
-            setProfileText('detailAge', profile.age || '57');
-            setProfileText('detailGender', formatGender(profile.gender) || 'Male');
-            setProfileText('detailCategory', profile.category || 'RTO');
+            // If localStorage is empty or belongs to a different email, synchronize with current database user
+            if (!profile || !profile.email || (dbEmail && profile.email.toLowerCase() !== dbEmail)) {
+                profile = {
+                    name: dbName,
+                    email: dbEmail,
+                    mobile: (document.getElementById('detailMobile') ? document.getElementById('detailMobile').textContent : '').trim(),
+                    age: (document.getElementById('detailAge') ? document.getElementById('detailAge').textContent : '').trim(),
+                    role: (document.getElementById('detailRole') ? document.getElementById('detailRole').textContent : '').trim(),
+                    category: 'General',
+                    photo: ''
+                };
+                localStorage.setItem('oneGovernmentProfile', JSON.stringify(profile));
+            }
+
             if (profile.photo) {
                 var image = document.getElementById('profilePhotoPreview');
                 image.src = profile.photo;
@@ -422,17 +433,14 @@
                 if (typeof window.syncHeaderProfileAvatar === 'function') {
                     window.syncHeaderProfileAvatar(profile.photo);
                 }
-            }
-            else setDefaultAvatar(profile.name || 'Ramjibhai Pandey');
-
-            if (profile.dob) {
-                var parts = profile.dob.split('-');
-                if (parts.length === 3) {
-                    var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-                    setProfileText('detailDob', date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }));
+            } else {
+                setDefaultAvatar(profile.name || dbName);
+                if (typeof window.syncHeaderProfileAvatar === 'function') {
+                    window.syncHeaderProfileAvatar('');
                 }
             }
         } catch (error) {
+            console.error("Profile sync error:", error);
         }
     })();
 

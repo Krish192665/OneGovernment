@@ -1,5 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -27,21 +28,24 @@ namespace OneGovernment
         {
             UnobtrusiveValidationMode = UnobtrusiveValidationMode.None;
 
-            string email = Session["Email"] as string ?? "ram@gmail.com";
-            try
+            string email = Session["Email"] as string;
+            if (!string.IsNullOrEmpty(email))
             {
-                CurrentUser = OneGovernment.Models.DbHelper.GetUserByEmail(email);
+                try
+                {
+                    CurrentUser = OneGovernment.Models.DbHelper.GetUserByEmail(email);
+                }
+                catch { }
             }
-            catch { }
 
             if (CurrentUser == null)
             {
                 CurrentUser = new OneGovernment.Models.User
                 {
-                    FullName = Session["DisplayName"] as string ?? "Ramjibhai Pandey",
-                    Email = email,
-                    Age = Session["Age"] is int a ? a : 57,
-                    PhoneNumber = Session["PhoneNumber"] as string ?? "9876543210",
+                    FullName = Session["DisplayName"] as string ?? "Citizen",
+                    Email = email ?? "citizen@gov.in",
+                    Age = Session["Age"] is int a ? a : 0,
+                    PhoneNumber = Session["PhoneNumber"] as string ?? "",
                     Role = Session["Role"] as string ?? "Citizen"
                 };
             }
@@ -120,6 +124,26 @@ namespace OneGovernment
                 Session["Role"] = role;
 
                 CurrentUser = userToUpdate;
+
+                // Synchronize localStorage with newly updated profile
+                string jsName = HttpUtility.JavaScriptStringEncode(name);
+                string jsEmail = HttpUtility.JavaScriptStringEncode(email);
+                string jsPhone = HttpUtility.JavaScriptStringEncode(phone);
+                string jsRole = HttpUtility.JavaScriptStringEncode(role);
+                string script = $@"
+                    try {{
+                        var p = JSON.parse(localStorage.getItem('oneGovernmentProfile') || '{{}}') || {{}};
+                        p.name = '{jsName}';
+                        p.email = '{jsEmail}';
+                        p.mobile = '{jsPhone}';
+                        p.age = '{age}';
+                        p.role = '{jsRole}';
+                        localStorage.setItem('oneGovernmentProfile', JSON.stringify(p));
+                        if (typeof window.syncHeaderProfileAvatar === 'function') {{
+                            window.syncHeaderProfileAvatar(p.photo);
+                        }}
+                    }} catch (e) {{ }}";
+                ClientScript.RegisterStartupScript(this.GetType(), "UpdateLocalProfile", script, true);
 
                 lblProfileStatus.Text = "<div style='color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 13px;'>Profile updated successfully in the database!</div>";
             }

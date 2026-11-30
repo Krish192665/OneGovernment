@@ -27,7 +27,7 @@ namespace OneGovernment
                         }
                         else
                         {
-                            displayName = "Ramesh Pandey";
+                            displayName = "Citizen";
                         }
                     }
 

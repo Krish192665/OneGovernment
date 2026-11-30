@@ -86,6 +86,13 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="PhoneTextBox">Mobile Number</label>
+                    <asp:TextBox ID="PhoneTextBox" runat="server" CssClass="form-input" placeholder="e.g. 9876543210" MaxLength="10" />
+                    <asp:RequiredFieldValidator ID="PhoneRequired" runat="server" ControlToValidate="PhoneTextBox" ErrorMessage="Mobile number is required." CssClass="field-error" Display="Dynamic" ValidationGroup="RegisterGroup" />
+                    <asp:RegularExpressionValidator ID="PhoneRegex" runat="server" ControlToValidate="PhoneTextBox" ValidationExpression="^[0-9]{10}$" ErrorMessage="Enter a valid 10-digit mobile number." CssClass="field-error" Display="Dynamic" ValidationGroup="RegisterGroup" />
+                </div>
+
+                <div class="form-group">
                     <label for="PasswordTextBox">Password</label>
                     <div style="position: relative;">
                         <asp:TextBox ID="PasswordTextBox" runat="server" CssClass="form-input" TextMode="Password" placeholder="Create password" style="padding-right: 44px;" ClientIDMode="Static" />
@@ -119,8 +126,9 @@
                     <label for="RoleDropDown">Role</label>
                     <asp:DropDownList ID="RoleDropDown" runat="server" CssClass="form-input">
                         <asp:ListItem Value="">Select a role</asp:ListItem>
+                        <asp:ListItem Value="Citizen">Citizen</asp:ListItem>
                         <asp:ListItem Value="Student">Student</asp:ListItem>
-                        <asp:ListItem Value="Peopel">peopel</asp:ListItem>
+                        <asp:ListItem Value="Peopel">Peopel</asp:ListItem>
                         <asp:ListItem Value="Officer">Officer</asp:ListItem>
                         <asp:ListItem Value="Other">Other</asp:ListItem>
                     </asp:DropDownList>
